@@ -81,9 +81,17 @@
 
     <h1 id="headerTitle" class="text-base font-semibold tracking-tight text-white">Calculadoras</h1>
 
-    <button onclick="openProfileModal('backup')" id="profileBadgeBtn" title="Meu Perfil e Backup" class="w-10 h-10 rounded-full bg-[#1c1c30] border-2 border-[#8b7cf6] flex items-center justify-center text-sm font-bold text-[#a79bf9] active:scale-95 transition">
-      <span id="profileBadgeInitial">T</span>
-    </button>
+    <div class="relative">
+      <button onclick="openProfileModal('backup')" id="profileBadgeBtn" title="Meu Perfil e Backup" class="w-10 h-10 rounded-full bg-[#1c1c30] border-2 border-[#8b7cf6] flex items-center justify-center text-sm font-bold text-[#a79bf9] active:scale-95 transition">
+        <span id="profileBadgeInitial"></span>
+      </button>
+      <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-[#1c1c30] border border-[#2d2d4a] p-2 shadow-2xl space-y-1">
+        <div id="profileListContainer"></div>
+        <button onclick="createNewProfilePrompt()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-[#a79bf9] hover:bg-[#252540] transition">
+          + Novo perfil
+        </button>
+      </div>
+    </div>
   </header>
 
   <!-- Banner discreto de instalação PWA (Android/Chrome) -->
@@ -106,6 +114,21 @@
   <!-- Toast de Feedback discreto (sem alert) -->
   <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-[#252542] border border-[#8b7cf6]/60 text-xs font-semibold text-white shadow-xl"></div>
 
+  <main class="flex-1 px-4 pt-4 max-w-xl w-full mx-auto space-y-5">
+    <!-- ==================== ABA CALCULADORAS ==================== -->
+    <section id="tab-calculadoras" class="space-y-4">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="filterCalc('tudo')" data-calc-filter="tudo" class="calc-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold border border-[#8b7cf6] bg-[#1c1c30] text-white transition shrink-0">
+          Tudo
+        </button>
+        <button onclick="filterCalc('comprar')" data-calc-filter="comprar" class="calc-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold border border-transparent text-gray-400 hover:text-white transition shrink-0">
+          Compras
+        </button>
+        <button onclick="filterCalc('divida')" data-calc-filter="divida" class="calc-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold border border-transparent text-gray-400 hover:text-white transition shrink-0">
+          Dívidas
+        </button>
+      </div>
+
       <!-- Grid de Cards Calculadoras -->
       <div id="calcGrid" class="grid grid-cols-2 gap-3">
         <!-- Renderizado via JS -->
@@ -117,7 +140,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-2xl font-bold text-white tracking-tight">Todas as perguntas</h2>
-          <p class="text-xs text-gray-400 mt-1">Baseado no perfil de <span id="activeProfileLabel" class="text-[#a79bf9] font-semibold">Talita</span></p>
+          <p class="text-xs text-gray-400 mt-1">Baseado no perfil de <span id="activeProfileLabel" class="text-[#a79bf9] font-semibold">Meu Perfil</span></p>
         </div>
         <button onclick="openProfileModal('dados')" class="text-xs font-medium text-[#a79bf9] bg-[#1c1c30] border border-[#2d2d4a] px-3 py-1.5 rounded-full active:scale-95 transition">
           Editar perfil
@@ -145,7 +168,6 @@
         <!-- Renderizado via JS -->
       </div>
     </section>
-
   </main>
 
   <!-- Navegação Inferior Fixa (Mobile-First) -->
@@ -177,7 +199,6 @@
   <!-- ==================== MODAL GENÉRICO (CALCULADORAS & DECIDIR) ==================== -->
   <div id="toolModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-enter w-full max-w-lg bg-[#18182b] border-t sm:border border-[#2d2d4a] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <!-- Header Modal -->
       <div class="px-5 py-4 border-b border-[#2d2d4a] flex items-center justify-between bg-[#1c1c30]">
         <div>
           <span id="modalCategory" class="text-[11px] uppercase tracking-wider font-semibold text-[#a79bf9]">Calculadora</span>
@@ -189,10 +210,7 @@
           </svg>
         </button>
       </div>
-      <!-- Corpo Modal -->
-      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm">
-        <!-- Conteúdo dinâmico -->
-      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
     </div>
   </div>
 
@@ -202,7 +220,7 @@
       <div class="px-5 py-4 border-b border-[#2d2d4a] flex items-center justify-between bg-[#1c1c30]">
         <div>
           <span class="text-[11px] uppercase tracking-wider font-semibold text-[#a79bf9]">Perfil Individual</span>
-          <h3 id="profileModalTitle" class="text-lg font-bold text-white">Dados de Talita</h3>
+          <h3 id="profileModalTitle" class="text-lg font-bold text-white">Dados do Perfil</h3>
         </div>
         <button onclick="closeProfileModal()" class="w-9 h-9 rounded-full bg-[#252540] text-gray-300 hover:text-white flex items-center justify-center active:scale-95 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -217,7 +235,7 @@
           Dados Financeiros
         </button>
         <button onclick="switchProfileModalTab('backup')" id="ptab-backup" class="pb-2.5 border-b-2 border-transparent text-gray-400 hover:text-white transition">
-          Backup & Compartilhar (JSON)
+          Backup &amp; Compartilhar (JSON)
         </button>
       </div>
 
@@ -227,33 +245,33 @@
 
         <div>
           <label class="block text-xs text-gray-400 mb-1">Nome do Perfil</label>
-          <input id="prof-nome" type="text" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+          <input id="prof-nome" type="text" placeholder="Digite seu nome" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-gray-400 mb-1">Renda Mensal (R$)</label>
-            <input id="prof-renda" type="number" step="50" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+            <input id="prof-renda" type="number" step="50" placeholder="0" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Gastos Fixos (R$)</label>
-            <input id="prof-fixos" type="number" step="50" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+            <input id="prof-fixos" type="number" step="50" placeholder="0" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Gastos Variáveis (R$)</label>
-            <input id="prof-variaveis" type="number" step="50" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+            <input id="prof-variaveis" type="number" step="50" placeholder="0" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Reserva Atual (R$)</label>
-            <input id="prof-reserva" type="number" step="100" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+            <input id="prof-reserva" type="number" step="100" placeholder="0" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Meta de Reserva (R$)</label>
-            <input id="prof-meta" type="number" step="500" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+            <input id="prof-meta" type="number" step="500" placeholder="0" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
           </div>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Gastos do Mês Passado (R$)</label>
-            <input id="prof-mes-passado" type="number" step="50" placeholder="0 se não tiver" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+            <input id="prof-mes-passado" type="number" step="50" placeholder="0" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
           </div>
         </div>
 
@@ -265,7 +283,7 @@
       <!-- Sub-aba 2: Exportar / Importar JSON por Perfil -->
       <div id="pview-backup" class="hidden p-5 overflow-y-auto space-y-4">
         <p class="text-xs text-gray-400 leading-relaxed">
-          Faça um backup dos seus dados salvos no navegador para guardar ou restaurar em outro aparelho.
+          Perfil ativo: <strong id="backupProfileName" class="text-white">Meu Perfil</strong>. Faça backup ou restaure seus dados salvos no navegador.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -276,6 +294,17 @@
             <span>⬆️</span> Importar Backup (JSON)
             <input type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden" />
           </label>
+        </div>
+
+        <textarea id="jsonBackupArea" rows="5" placeholder="JSON de backup..." class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl p-3 text-[11px] text-gray-300 font-mono focus:outline-none focus:border-[#8b7cf6]"></textarea>
+
+        <div class="flex gap-2">
+          <button onclick="exportProfileJSON()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#252540] hover:bg-[#2f2f52] border border-[#2d2d4a] text-xs font-semibold text-gray-200 transition">
+            Copiar JSON
+          </button>
+          <button onclick="importProfileJSON()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#252540] hover:bg-[#2f2f52] border border-[#2d2d4a] text-xs font-semibold text-[#a79bf9] transition">
+            Restaurar do texto
+          </button>
         </div>
 
         <p id="backupStatusMsg" class="text-xs font-medium text-emerald-400 hidden"></p>
@@ -298,6 +327,23 @@
   </div>
 
   <script>
+    // ==================== NAVEGAÇÃO ENTRE ABAS ====================
+    function switchTab(tabName) {
+      const isCalc = tabName === 'calculadoras';
+      document.getElementById('tab-calculadoras').classList.toggle('hidden', !isCalc);
+      document.getElementById('tab-decidir').classList.toggle('hidden', isCalc);
+      document.getElementById('headerTitle').textContent = isCalc ? 'Calculadoras' : 'Decidir';
+
+      const navCalc = document.getElementById('nav-calculadoras');
+      const navDecide = document.getElementById('nav-decidir');
+      navCalc.className = isCalc
+        ? 'flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-[#a79bf9] transition'
+        : 'flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-gray-400 hover:text-white transition';
+      navDecide.className = !isCalc
+        ? 'flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-[#a79bf9] transition'
+        : 'flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-gray-400 hover:text-white transition';
+    }
+
     // ==================== UTILITÁRIOS DE FORMATAÇÃO ====================
     const fmtBRL = (val) => {
       const n = Number(val) || 0;
@@ -318,34 +364,31 @@
     }
 
     // ==================== MULTI-PERFIL & ISOLAMENTO POR USUÁRIO ====================
-    const REGISTRY_KEY = 'fin_app_profiles_registry_v1';
+    const REGISTRY_KEY = 'fin_app_profiles_registry_v3';
     const DEFAULT_PROFILE_DATA = {
-      renda: 5000,
-      fixos: 2400,
-      variaveis: 1200,
-      reservaAtual: 4500,
-      metaReserva: 18000,
+      renda: 0,
+      fixos: 0,
+      variaveis: 0,
+      reservaAtual: 0,
+      metaReserva: 0,
       gastosMesPassado: 0,
       categorias: {
-        Alimentacao: 650,
-        Lazer: 250,
-        Transporte: 180,
-        Contas: 2400,
-        Outros: 120
+        Alimentacao: 0,
+        Lazer: 0,
+        Transporte: 0,
+        Contas: 0,
+        Outros: 0
       }
     };
 
-    const DEFAULT_DEBTS = [
-      { id: 1, nome: 'Cartão de Crédito', valor: 2500, juros: 12.5, parcela: 350 },
-      { id: 2, nome: 'Empréstimo Pessoal', valor: 6000, juros: 3.2, parcela: 420 }
-    ];
+    const DEFAULT_DEBTS = [];
 
     function slugifyId(name) {
-      const base = (name || 'usuario')
+      const base = (name || 'perfil')
         .toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '_')
-        .replace(/^_|_$/g, '') || 'usuario';
+        .replace(/^_|_$/g, '') || 'perfil';
       return `${base}_${Date.now().toString(36).slice(-4)}`;
     }
 
@@ -357,18 +400,15 @@
         }
       } catch (e) { /* ignora erro de parse */ }
 
-      // Migração suave se existiam chaves antigas no mesmo navegador
-      const legacyProfile = JSON.parse(localStorage.getItem('fin_app_profile') || 'null');
-      const legacyDebts = JSON.parse(localStorage.getItem('fin_app_debts') || 'null');
       const initialRegistry = {
-        activeId: 'talita',
+        activeId: 'default_user',
         profiles: [
-          { id: 'talita', name: 'Talita' }
+          { id: 'default_user', name: '' }
         ]
       };
-      localStorage.setItem('fin_app_data_talita', JSON.stringify({
-        profile: { ...DEFAULT_PROFILE_DATA, ...(legacyProfile || {}) },
-        debts: Array.isArray(legacyDebts) ? legacyDebts : DEFAULT_DEBTS
+      localStorage.setItem('fin_app_data_default_user', JSON.stringify({
+        profile: { ...DEFAULT_PROFILE_DATA, categorias: { ...DEFAULT_PROFILE_DATA.categorias } },
+        debts: []
       }));
       localStorage.setItem(REGISTRY_KEY, JSON.stringify(initialRegistry));
       return initialRegistry;
@@ -391,13 +431,13 @@
               ...raw.profile,
               categorias: { ...DEFAULT_PROFILE_DATA.categorias, ...(raw.profile.categorias || {}) }
             },
-            debts: Array.isArray(raw.debts) ? raw.debts : [...DEFAULT_DEBTS]
+            debts: Array.isArray(raw.debts) ? raw.debts : []
           };
         }
       } catch (e) { /* ignora erro */ }
       return {
         profile: { ...DEFAULT_PROFILE_DATA, categorias: { ...DEFAULT_PROFILE_DATA.categorias } },
-        debts: [...DEFAULT_DEBTS]
+        debts: []
       };
     }
 
@@ -411,35 +451,32 @@
 
     function updateProfileBadgeUI() {
       const meta = getActiveProfileMeta();
-      const initial = (meta?.name || 'T').trim().charAt(0).toUpperCase() || 'T';
+      const name = (meta?.name || '').trim();
+      const initial = name ? name.charAt(0).toUpperCase() : '';
       document.getElementById('profileBadgeInitial').textContent = initial;
-      document.getElementById('profileBadgeBtn').title = `Perfil ativo: ${meta?.name || 'Talita'}`;
+      document.getElementById('profileBadgeBtn').title = name ? `Perfil ativo: ${name}` : 'Meu Perfil e Backup';
       const activeLabel = document.getElementById('activeProfileLabel');
-      if (activeLabel) activeLabel.textContent = meta?.name || 'Talita';
+      if (activeLabel) activeLabel.textContent = name || 'Meu Perfil';
       const backupLabel = document.getElementById('backupProfileName');
-      if (backupLabel) backupLabel.textContent = meta?.name || 'Talita';
+      if (backupLabel) backupLabel.textContent = name || 'Meu Perfil';
     }
 
     function renderProfileDropdown() {
       const container = document.getElementById('profileListContainer');
       container.innerHTML = registry.profiles.map(p => {
         const isCurrent = p.id === activeProfileId;
+        const cleanName = (p.name || '').trim();
+        const badgeChar = cleanName ? cleanName.charAt(0).toUpperCase() : '';
         return `
           <button onclick="switchProfile('${p.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition ${isCurrent ? 'bg-[#8b7cf6]/20 text-white font-semibold border border-[#8b7cf6]/40' : 'text-gray-300 hover:bg-[#252540]'}">
             <span class="flex items-center gap-2 truncate">
-              <span class="w-5 h-5 rounded-full bg-[#2c2c4a] text-[#a79bf9] flex items-center justify-center text-[10px] font-bold">${p.name.charAt(0).toUpperCase()}</span>
-              <span class="truncate">${p.name}</span>
+              <span class="w-5 h-5 rounded-full bg-[#2c2c4a] text-[#a79bf9] flex items-center justify-center text-[10px] font-bold">${badgeChar}</span>
+              <span class="truncate">${cleanName || 'Sem nome'}</span>
             </span>
             ${isCurrent ? '<span class="text-[#a79bf9] text-[10px]">Ativo</span>' : ''}
           </button>
         `;
       }).join('');
-    }
-
-    function toggleProfileMenu(event) {
-      event.stopPropagation();
-      renderProfileDropdown();
-      document.getElementById('profileDropdown').classList.toggle('hidden');
     }
 
     document.addEventListener('click', (e) => {
@@ -463,7 +500,8 @@
       renderProfileDropdown();
       renderDecideCards();
       document.getElementById('profileDropdown').classList.add('hidden');
-      showToast(`Perfil alterado para ${getActiveProfileMeta().name}`);
+      const label = (getActiveProfileMeta().name || '').trim() || 'Meu Perfil';
+      showToast(`Perfil alterado para ${label}`);
     }
 
     function createNewProfilePrompt() {
@@ -473,7 +511,7 @@
           <p class="text-xs text-gray-400">Crie um perfil separado neste aparelho com renda, gastos, reserva e dívidas próprias.</p>
           <div>
             <label class="block text-xs text-gray-400 mb-1">Nome da pessoa / perfil</label>
-            <input id="new-prof-name" type="text" placeholder="Ex: Rafael, Maria, Casa..." class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+            <input id="new-prof-name" type="text" placeholder="Digite o nome" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
           </div>
           <button onclick="confirmCreateProfile()" class="w-full py-3 rounded-xl bg-[#8b7cf6] hover:bg-[#7c6be6] text-white font-semibold active:scale-[0.98] transition">
             Criar e Alternar Perfil
@@ -495,7 +533,6 @@
       registry.activeId = id;
       localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
 
-      // Inicia espaço individual limpo/padrão para o novo usuário
       const freshSpace = {
         profile: { ...DEFAULT_PROFILE_DATA, categorias: { ...DEFAULT_PROFILE_DATA.categorias } },
         debts: []
@@ -528,25 +565,22 @@
     function persistDebts() {
       saveCurrentSpace();
     }
+
     // ==================== MODAL PERFIL & BACKUP JSON ====================
     function openProfileModal(initialSubTab = 'dados') {
       document.getElementById('profileDropdown')?.classList.add('hidden');
       const meta = getActiveProfileMeta();
-      document.getElementById('profileModalTitle').textContent = `Dados de ${meta?.name || 'Perfil'}`;
-      document.getElementById('prof-nome').value = meta?.name || '';
-      document.getElementById('prof-renda').value = profile.renda;
-      document.getElementById('prof-fixos').value = profile.fixos;
-      document.getElementById('prof-variaveis').value = profile.variaveis;
-      document.getElementById('prof-reserva').value = profile.reservaAtual;
-      document.getElementById('prof-meta').value = profile.metaReserva;
-      document.getElementById('prof-mes-passado').value = profile.gastosMesPassado;
+      const profileName = (meta?.name || '').trim();
+      document.getElementById('profileModalTitle').textContent = 'Dados do Perfil';
+      document.getElementById('prof-nome').value = profileName;
+      document.getElementById('prof-renda').value = profile.renda || '';
+      document.getElementById('prof-fixos').value = profile.fixos || '';
+      document.getElementById('prof-variaveis').value = profile.variaveis || '';
+      document.getElementById('prof-reserva').value = profile.reservaAtual || '';
+      document.getElementById('prof-meta').value = profile.metaReserva || '';
+      document.getElementById('prof-mes-passado').value = profile.gastosMesPassado || '';
       document.getElementById('backupStatusMsg').classList.add('hidden');
-      document.getElementById('jsonBackupArea').value = JSON.stringify({
-        profileName: meta?.name || 'Perfil',
-        exportedAt: new Date().toISOString(),
-        profile,
-        debts: debtsList
-      }, null, 2);
+      document.getElementById('jsonBackupArea').value = getCurrentProfileExportString();
       switchProfileModalTab(initialSubTab);
       document.getElementById('profileModal').classList.remove('hidden');
     }
@@ -569,10 +603,9 @@
 
     function saveProfile() {
       const novoNome = (document.getElementById('prof-nome').value || '').trim();
-      if (novoNome) {
-        registry.profiles = registry.profiles.map(p => p.id === activeProfileId ? { ...p, name: novoNome } : p);
-        localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
-      }
+      registry.profiles = registry.profiles.map(p => p.id === activeProfileId ? { ...p, name: novoNome } : p);
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
+
       profile.renda = parseFloat(document.getElementById('prof-renda').value) || 0;
       profile.fixos = parseFloat(document.getElementById('prof-fixos').value) || 0;
       profile.variaveis = parseFloat(document.getElementById('prof-variaveis').value) || 0;
@@ -596,7 +629,7 @@
       const meta = getActiveProfileMeta();
       return JSON.stringify({
         app: 'CalculadorasDecidir',
-        profileName: meta?.name || 'Perfil',
+        profileName: (meta?.name || '').trim() || 'Meu Perfil',
         exportedAt: new Date().toISOString(),
         profile,
         debts: debtsList
@@ -621,7 +654,7 @@
 
     function downloadProfileJSON() {
       const meta = getActiveProfileMeta();
-      const safeName = (meta?.name || 'perfil').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const safeName = ((meta?.name || '').trim() || 'perfil').toLowerCase().replace(/[^a-z0-9]+/g, '_');
       const blob = new Blob([getCurrentProfileExportString()], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -679,32 +712,6 @@
       } catch (err) {
         setBackupMessage('JSON inválido. Verifique o conteúdo e tente novamente.', true);
       }
-    }
-
-    // ==================== MODAL PERFIL ====================
-    function openProfileModal() {
-      document.getElementById('prof-renda').value = profile.renda;
-      document.getElementById('prof-fixos').value = profile.fixos;
-      document.getElementById('prof-variaveis').value = profile.variaveis;
-      document.getElementById('prof-reserva').value = profile.reservaAtual;
-      document.getElementById('prof-meta').value = profile.metaReserva;
-      document.getElementById('prof-mes-passado').value = profile.gastosMesPassado;
-      document.getElementById('profileModal').classList.remove('hidden');
-    }
-
-    function closeProfileModal() {
-      document.getElementById('profileModal').classList.add('hidden');
-    }
-
-    function saveProfile() {
-      profile.renda = parseFloat(document.getElementById('prof-renda').value) || 0;
-      profile.fixos = parseFloat(document.getElementById('prof-fixos').value) || 0;
-      profile.variaveis = parseFloat(document.getElementById('prof-variaveis').value) || 0;
-      profile.reservaAtual = parseFloat(document.getElementById('prof-reserva').value) || 0;
-      profile.metaReserva = parseFloat(document.getElementById('prof-meta').value) || 0;
-      profile.gastosMesPassado = parseFloat(document.getElementById('prof-mes-passado').value) || 0;
-      persistProfile();
-      closeProfileModal();
     }
 
     // ==================== DADOS DOS CARDS: CALCULADORAS ====================
@@ -905,16 +912,16 @@
           <div class="space-y-3">
             <div>
               <label class="block text-xs text-gray-400 mb-1">Valor do item (R$)</label>
-              <input id="c1-valor" type="number" value="600" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="c1-valor" type="number" placeholder="0" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Sua renda mensal (R$)</label>
-                <input id="c1-renda" type="number" value="${profile.renda}" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c1-renda" type="number" value="${profile.renda || ''}" placeholder="0" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Horas trab./mês</label>
-                <input id="c1-horas" type="number" value="160" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c1-horas" type="number" placeholder="160" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             </div>
             <div id="c1-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2 mt-2"></div>
@@ -928,21 +935,21 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Valor total (R$)</label>
-                <input id="c2-valor" type="number" value="2000" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c2-valor" type="number" placeholder="0" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Desconto à vista (%)</label>
-                <input id="c2-desc" type="number" step="0.5" value="8" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c2-desc" type="number" step="0.5" placeholder="0" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Nº de parcelas</label>
-                <input id="c2-parc" type="number" value="10" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c2-parc" type="number" placeholder="1" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
-                <label class="block text-xs text-gray-400 mb-1">Rendimento CDI (%/mês)</label>
-                <input id="c2-cdi" type="number" step="0.05" value="0.85" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <label class="block text-xs text-gray-400 mb-1">Rendimento (%/mês)</label>
+                <input id="c2-cdi" type="number" step="0.05" placeholder="0" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             </div>
             <div id="c2-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
@@ -956,27 +963,27 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Valor do imóvel (R$)</label>
-                <input id="c3-imovel" type="number" value="400000" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c3-imovel" type="number" placeholder="0" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Entrada (R$)</label>
-                <input id="c3-entrada" type="number" value="80000" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c3-entrada" type="number" placeholder="0" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Juros financ. (%/ano)</label>
-                <input id="c3-juros" type="number" step="0.1" value="9.5" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c3-juros" type="number" step="0.1" placeholder="0" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Prazo (anos)</label>
-                <input id="c3-anos" type="number" value="20" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c3-anos" type="number" placeholder="1" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Aluguel mensal (R$)</label>
-                <input id="c3-aluguel" type="number" value="2000" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c3-aluguel" type="number" placeholder="0" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Rend. invest. (%/ano)</label>
-                <input id="c3-rend" type="number" step="0.1" value="10.5" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c3-rend" type="number" step="0.1" placeholder="0" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             </div>
             <div id="c3-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
@@ -990,19 +997,19 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Valor do carro (R$)</label>
-                <input id="c4-carro" type="number" value="90000" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c4-carro" type="number" placeholder="0" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Manut.+IPVA+Seg/mês</label>
-                <input id="c4-custos" type="number" value="850" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c4-custos" type="number" placeholder="0" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Assinatura mensal (R$)</label>
-                <input id="c4-assina" type="number" value="2400" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c4-assina" type="number" placeholder="0" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Período (meses)</label>
-                <input id="c4-meses" type="number" value="24" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c4-meses" type="number" placeholder="1" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             </div>
             <div id="c4-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
@@ -1016,19 +1023,19 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Valor do bem (R$)</label>
-                <input id="c5-bem" type="number" value="100000" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c5-bem" type="number" placeholder="0" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Prazo (meses)</label>
-                <input id="c5-meses" type="number" value="60" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c5-meses" type="number" placeholder="1" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Taxa adm. total (%)</label>
-                <input id="c5-adm" type="number" step="0.5" value="16" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c5-adm" type="number" step="0.5" placeholder="0" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Juros financ. (%/mês)</label>
-                <input id="c5-juros" type="number" step="0.1" value="1.5" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c5-juros" type="number" step="0.1" placeholder="0" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             </div>
             <div id="c5-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
@@ -1041,16 +1048,16 @@
           <div class="space-y-3">
             <div>
               <label class="block text-xs text-gray-400 mb-1">Valor da dívida / disponível (R$)</label>
-              <input id="c6-valor" type="number" value="5000" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="c6-valor" type="number" placeholder="0" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Juros dívida (%/mês)</label>
-                <input id="c6-juros" type="number" step="0.1" value="3.5" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c6-juros" type="number" step="0.1" placeholder="0" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Rend. invest. (%/mês)</label>
-                <input id="c6-rend" type="number" step="0.05" value="0.85" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="c6-rend" type="number" step="0.05" placeholder="0" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             </div>
             <div id="c6-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
@@ -1062,7 +1069,7 @@
         openToolModal('Tenho dívida', 'Mapear minhas dívidas', `
           <div class="space-y-4">
             <div class="grid grid-cols-2 gap-2">
-              <input id="d-nome" type="text" placeholder="Nome (ex: Cartão)" class="col-span-2 bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="d-nome" type="text" placeholder="Nome da dívida" class="col-span-2 bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
               <input id="d-valor" type="number" placeholder="Total (R$)" class="bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
               <input id="d-juros" type="number" step="0.1" placeholder="Juros %/mês" class="bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
               <input id="d-parcela" type="number" placeholder="Parcela/mês (R$)" class="bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
@@ -1077,8 +1084,12 @@
 
     function calcValePena() {
       const valor = parseFloat(document.getElementById('c1-valor').value) || 0;
-      const renda = parseFloat(document.getElementById('c1-renda').value) || 1;
-      const horas = parseFloat(document.getElementById('c1-horas').value) || 1;
+      const renda = parseFloat(document.getElementById('c1-renda').value) || 0;
+      const horas = parseFloat(document.getElementById('c1-horas').value) || 160;
+      if (renda <= 0) {
+        document.getElementById('c1-res').innerHTML = `<p class="text-xs text-gray-400">Preencha o valor do item e sua renda mensal para calcular.</p>`;
+        return;
+      }
       const valorHora = renda / horas;
       const horasNec = valor / valorHora;
       const impacto = (valor / renda) * 100;
@@ -1106,7 +1117,6 @@
 
       const valorVista = valor * (1 - desc / 100);
       const parcela = valor / n;
-      // Valor presente das parcelas
       let vpParcelado = 0;
       for (let i = 1; i <= n; i++) {
         vpParcelado += parcela / Math.pow(1 + r, i);
@@ -1118,7 +1128,7 @@
         <div class="flex justify-between"><span class="text-gray-400">À vista com desconto:</span><strong class="text-white">${fmtBRL(valorVista)}</strong></div>
         <div class="flex justify-between"><span class="text-gray-400">Parcelado (Valor Presente):</span><strong class="text-white">${fmtBRL(vpParcelado)}</strong></div>
         <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${melhorVista ? 'text-emerald-400' : 'text-[#a79bf9]'}">
-          ${melhorVista ? `Melhor pagar À VISTA! Você economiza ${fmtBRL(diff)} em valor presente.` : `Melhor PARCELAR e deixar o dinheiro rendendo! Ganho de ${fmtBRL(diff)}.`}
+          ${melhorVista ? `Melhor pagar À VISTA! Economia de ${fmtBRL(diff)} em valor presente.` : `Melhor PARCELAR e investir o valor! Ganho estimado de ${fmtBRL(diff)}.`}
         </p>
       `;
     }
@@ -1137,9 +1147,7 @@
       const financiado = Math.max(0, imovel - entrada);
       const parcelaFin = jm > 0 ? financiado * (jm * Math.pow(1 + jm, meses)) / (Math.pow(1 + jm, meses) - 1) : financiado / meses;
 
-      // Patrimônio financiando: imóvel valorizado (estimando 4% ao ano)
       const patrimonioFin = imovel * Math.pow(1.04, anos);
-      // Patrimônio alugando: entrada rendendo + diferença mensal investida
       let patrimonioAlug = entrada * Math.pow(1 + rm, meses);
       const diffMensal = Math.max(0, parcelaFin - aluguel);
       if (rm > 0) {
@@ -1165,7 +1173,6 @@
       const assina = parseFloat(document.getElementById('c4-assina').value) || 0;
       const meses = Math.max(1, parseInt(document.getElementById('c4-meses').value) || 1);
 
-      // Depreciação estimada ~1% ao mês + custo de oportunidade 0.85%/mês
       const depreciacao = carro * 0.008 * meses;
       const custoOportunidade = carro * 0.0085 * meses;
       const custoComprar = depreciacao + custoOportunidade + (custos * meses);
@@ -1196,7 +1203,7 @@
         <div class="flex justify-between"><span class="text-gray-400">Consórcio (${fmtBRL(parcConsorcio)}/mês):</span><strong class="text-white">${fmtBRL(totalConsorcio)}</strong></div>
         <div class="flex justify-between"><span class="text-gray-400">Financiamento (${fmtBRL(parcFin)}/mês):</span><strong class="text-white">${fmtBRL(totalFin)}</strong></div>
         <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold text-[#a79bf9]">
-          Economia do consórcio: ${fmtBRL(totalFin - totalConsorcio)} (mas exige espera pela contemplação).
+          Diferença total: ${fmtBRL(totalFin - totalConsorcio)} (consórcio depende de contemplação).
         </p>
       `;
     }
@@ -1212,7 +1219,7 @@
         <div class="flex justify-between"><span class="text-gray-400">Custo mensal da dívida:</span><strong class="text-rose-300">${fmtBRL(valor * juros / 100)}</strong></div>
         <div class="flex justify-between"><span class="text-gray-400">Rendimento mensal invest.:</span><strong class="text-emerald-300">${fmtBRL(valor * rend / 100)}</strong></div>
         <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${quitar ? 'text-emerald-400' : 'text-[#a79bf9]'}">
-          ${quitar ? `Quite a dívida! Você evita perder ${fmtBRL(diffMes)} por mês.` : `Invista! Seu dinheiro rende ${fmtBRL(Math.abs(diffMes))} a mais que os juros.`}
+          ${quitar ? `Quite a dívida! Evita perder ${fmtBRL(diffMes)} por mês.` : `Invista! Ganho mensal estimado de ${fmtBRL(Math.abs(diffMes))} acima dos juros.`}
         </p>
       `;
     }
@@ -1271,7 +1278,7 @@
           <div class="space-y-3">
             <div>
               <label class="block text-xs text-gray-400 mb-1">Valor da compra (R$)</label>
-              <input id="d1-val" type="number" value="350" oninput="calcPossoComprar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="d1-val" type="number" placeholder="0" oninput="calcPossoComprar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
             </div>
             <div id="d1-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
           </div>
@@ -1299,12 +1306,12 @@
         openToolModal('Quero guardar', 'Que pequenos gastos posso cortar?', `
           <div class="space-y-3">
             <div>
-              <label class="block text-xs text-gray-400 mb-1">Gasto diário/frequente (ex: café, delivery) R$</label>
-              <input id="d3-val" type="number" value="25" oninput="calcCortarGastos()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              <label class="block text-xs text-gray-400 mb-1">Gasto frequente (R$)</label>
+              <input id="d3-val" type="number" placeholder="0" oninput="calcCortarGastos()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-gray-400 mb-1">Quantas vezes por semana?</label>
-              <input id="d3-freq" type="number" value="4" oninput="calcCortarGastos()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="d3-freq" type="number" placeholder="0" oninput="calcCortarGastos()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
             </div>
             <div id="d3-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
           </div>
@@ -1313,10 +1320,10 @@
       }
       else if (id === 'gastando-demais') {
         const pct = profile.renda > 0 ? (totalGastos / profile.renda) * 100 : 0;
-        let status = 'Saudável! Você está abaixo de 80% da renda.';
-        let cor = 'text-emerald-400';
-        if (pct > 100) { status = 'Alerta vermelho: gastando mais do que ganha!'; cor = 'text-rose-400'; }
-        else if (pct > 80) { status = 'Atenção: orçamento apertado (acima de 80%).'; cor = 'text-amber-300'; }
+        let status = profile.renda <= 0 ? 'Preencha sua renda e gastos no perfil para avaliar.' : 'Saudável! Você está abaixo de 80% da renda.';
+        let cor = profile.renda <= 0 ? 'text-gray-400' : 'text-emerald-400';
+        if (profile.renda > 0 && pct > 100) { status = 'Alerta vermelho: gastando mais do que ganha!'; cor = 'text-rose-400'; }
+        else if (profile.renda > 0 && pct > 80) { status = 'Atenção: orçamento apertado (acima de 80%).'; cor = 'text-amber-300'; }
 
         openToolModal('Meu mês', 'Estou gastando demais?', `
           <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-3">
@@ -1337,7 +1344,7 @@
             ${cats.map(([k, v]) => `
               <div class="flex items-center justify-between gap-3">
                 <label class="text-xs text-gray-300 w-28">${k}</label>
-                <input type="number" value="${v}" onchange="updateCat('${k}', this.value)" class="flex-1 bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
+                <input type="number" value="${v || ''}" placeholder="0" onchange="updateCat('${k}', this.value)" class="flex-1 bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             `).join('')}
           </div>
@@ -1366,7 +1373,7 @@
             <div class="flex justify-between"><span class="text-gray-400">Gastos mês atual:</span><strong class="text-white">${fmtBRL(totalGastos)}</strong></div>
             <div class="flex justify-between"><span class="text-gray-400">Gastos mês passado:</span><strong class="text-white">${temDados ? fmtBRL(profile.gastosMesPassado) : 'Não informado'}</strong></div>
             <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${!temDados ? 'text-amber-300' : diff <= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-              ${!temDados ? 'Informe os gastos do mês passado no seu perfil para comparar.' : diff <= 0 ? `Parabéns! Você gastou ${fmtBRL(Math.abs(diff))} a menos.` : `Você gastou ${fmtBRL(diff)} a mais que no mês passado.`}
+              ${!temDados ? 'Informe os gastos do mês passado no seu perfil para comparar.' : diff <= 0 ? `Você gastou ${fmtBRL(Math.abs(diff))} a menos.` : `Você gastou ${fmtBRL(diff)} a mais que no mês passado.`}
             </p>
           </div>
         `);
@@ -1376,9 +1383,9 @@
         openToolModal('Quero guardar', 'Como guardar mais?', `
           <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2">
             <div class="flex justify-between"><span class="text-gray-400">Seu saldo livre atual:</span><strong class="text-white">${fmtBRL(saldoLivre)}/mês</strong></div>
-            <div class="flex justify-between"><span class="text-gray-400">Meta ideal (20% da renda):</span><strong class="text-[#a79bf9]">${fmtBRL(sugestao)}/mês</strong></div>
+            <div class="flex justify-between"><span class="text-gray-400">Referência (20% da renda):</span><strong class="text-[#a79bf9]">${fmtBRL(sugestao)}/mês</strong></div>
             <p class="pt-2 border-t border-[#2d2d4a] text-xs text-gray-300">
-              ${saldoLivre >= sugestao ? 'Você já consegue guardar 20% ou mais! Automatize essa transferência no dia do pagamento.' : `Faltam ${fmtBRL(sugestao - saldoLivre)}/mês para atingir 20%. Tente reduzir gastos variáveis em 10%.`}
+              ${saldoLivre >= sugestao && sugestao > 0 ? 'Você já consegue guardar 20% ou mais! Automatize essa transferência no início do mês.' : `Faltam ${fmtBRL(Math.max(0, sugestao - saldoLivre))}/mês para atingir 20%. Revise gastos variáveis.`}
             </p>
           </div>
         `);
@@ -1389,16 +1396,16 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Meta (R$)</label>
-                <input id="d9-meta" type="number" value="${profile.metaReserva}" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="d9-meta" type="number" value="${profile.metaReserva || ''}" placeholder="0" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">Já guardado (R$)</label>
-                <input id="d9-atual" type="number" value="${profile.reservaAtual}" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+                <input id="d9-atual" type="number" value="${profile.reservaAtual || ''}" placeholder="0" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
               </div>
             </div>
             <div>
               <label class="block text-xs text-gray-400 mb-1">Aporte mensal (R$)</label>
-              <input id="d9-aporte" type="number" value="${Math.max(200, saldoLivre)}" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="d9-aporte" type="number" value="${saldoLivre > 0 ? saldoLivre : ''}" placeholder="0" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
             </div>
             <div id="d9-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
           </div>
@@ -1407,17 +1414,17 @@
       }
       else if (id === 'reserva-basta') {
         const ideal = totalGastos * 6;
-        const pct = ideal > 0 ? Math.min(100, (profile.reservaAtual / ideal) * 100) : 100;
+        const pct = ideal > 0 ? Math.min(100, (profile.reservaAtual / ideal) * 100) : 0;
         const falta = Math.max(0, ideal - profile.reservaAtual);
         openToolModal('Quero guardar', 'Minha reserva basta?', `
           <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-3">
-            <div class="flex justify-between"><span class="text-gray-400">Reserva ideal (6 meses):</span><strong class="text-white">${fmtBRL(ideal)}</strong></div>
+            <div class="flex justify-between"><span class="text-gray-400">Reserva referência (6 meses):</span><strong class="text-white">${fmtBRL(ideal)}</strong></div>
             <div class="flex justify-between"><span class="text-gray-400">Sua reserva atual:</span><strong class="text-[#a79bf9]">${fmtBRL(profile.reservaAtual)} (${fmtPct(pct)})</strong></div>
             <div class="w-full bg-[#1c1c30] h-3 rounded-full overflow-hidden">
               <div class="h-full bg-emerald-400" style="width: ${pct}%"></div>
             </div>
-            <p class="text-xs font-semibold ${falta === 0 ? 'text-emerald-400' : 'text-amber-300'}">
-              ${falta === 0 ? 'Sua reserva de emergência está completa!' : `Faltam ${fmtBRL(falta)} para cobrir 6 meses do seu custo de vida.`}
+            <p class="text-xs font-semibold ${ideal > 0 && falta === 0 ? 'text-emerald-400' : 'text-amber-300'}">
+              ${ideal <= 0 ? 'Informe seus gastos mensais no perfil para calcular a reserva.' : falta === 0 ? 'Sua reserva de emergência atingiu 6 meses de gastos!' : `Faltam ${fmtBRL(falta)} para cobrir 6 meses dos seus gastos.`}
             </p>
           </div>
         `);
@@ -1433,7 +1440,7 @@
         <div class="flex justify-between"><span class="text-gray-400">Saldo livre do mês:</span><strong class="text-white">${fmtBRL(saldoLivre)}</strong></div>
         <div class="flex justify-between"><span class="text-gray-400">Sobra após compra:</span><strong class="${cabe ? 'text-emerald-400' : 'text-rose-400'}">${fmtBRL(sobra)}</strong></div>
         <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${cabe ? 'text-emerald-400' : 'text-rose-400'}">
-          ${cabe ? 'Sim, cabe no seu orçamento deste mês!' : 'Não cabe no saldo livre atual sem apertar outras contas.'}
+          ${cabe ? 'Cabe no saldo livre deste mês!' : 'Não cabe no saldo livre atual sem ajustar outras contas.'}
         </p>
       `;
     }
@@ -1459,8 +1466,12 @@
       const atual = parseFloat(document.getElementById('d9-atual').value) || 0;
       const aporte = parseFloat(document.getElementById('d9-aporte').value) || 0;
       const falta = Math.max(0, meta - atual);
+      if (meta <= 0) {
+        document.getElementById('d9-res').innerHTML = `<p class="text-xs text-gray-400 text-center">Informe o valor da meta para calcular o prazo.</p>`;
+        return;
+      }
       if (falta === 0) {
-        document.getElementById('d9-res').innerHTML = `<p class="text-emerald-400 font-semibold text-center">Você já atingiu sua meta!</p>`;
+        document.getElementById('d9-res').innerHTML = `<p class="text-emerald-400 font-semibold text-center">Meta já atingida!</p>`;
         return;
       }
       if (aporte <= 0) {
