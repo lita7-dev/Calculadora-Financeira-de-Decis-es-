@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#121221" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Calculadora de Decisões Financeiras" />
+  <title>Calculadora de Decisões Financeiras</title>
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            bgMain: '#121221',
+            bgCard: '#1c1c30',
+            bgCardHover: '#23233b',
+            borderSubtle: '#2d2d4a',
+            accent: '#8b7cf6',
+            accentLight: '#a79bf9',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #121221;
+      color: #f4f4f8;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    /* Bolha 3D lilás inspirada nas telas de Decidir */
+    .orb-3d {
+      background: radial-gradient(circle at 30% 25%, rgba(167, 155, 249, 0.55) 0%, rgba(109, 93, 211, 0.32) 45%, rgba(35, 35, 62, 0.9) 100%);
+      box-shadow:
+        inset 0 2px 6px rgba(255, 255, 255, 0.35),
+        inset 0 -8px 16px rgba(15, 12, 36, 0.75),
+        0 8px 20px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(167, 155, 249, 0.25);
+    }
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2d2d4a; border-radius: 9999px; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .modal-enter {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 select-none">
+
+  <!-- Cabeçalho Superior Fixo -->
+  <header class="sticky top-0 z-30 bg-[#121221]/90 backdrop-blur-md border-b border-[#2d2d4a]/60 px-4 py-3 flex items-center justify-between">
+    <button onclick="openProfileModal('dados')" aria-label="Configurar dados" class="w-10 h-10 rounded-full bg-[#1c1c30] border border-[#2d2d4a] flex items-center justify-center text-gray-300 hover:text-white active:scale-95 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+      </svg>
+    </button>
+
+    <h1 id="headerTitle" class="text-base font-semibold tracking-tight text-white">Calculadoras</h1>
+
+    <button onclick="openProfileModal('backup')" id="profileBadgeBtn" title="Meu Perfil e Backup" class="w-10 h-10 rounded-full bg-[#1c1c30] border-2 border-[#8b7cf6] flex items-center justify-center text-sm font-bold text-[#a79bf9] active:scale-95 transition">
+      <span id="profileBadgeInitial">T</span>
+    </button>
+  </header>
+
+  <!-- Banner discreto de instalação PWA (Android/Chrome) -->
+  <div id="pwaInstallBanner" class="hidden mx-4 mt-3 p-3 rounded-2xl bg-[#1c1c30] border border-[#8b7cf6]/50 flex items-center justify-between gap-3 shadow-lg">
+    <div class="flex items-center gap-2.5">
+      <span class="w-8 h-8 rounded-xl bg-[#8b7cf6]/20 text-[#a79bf9] flex items-center justify-center text-base">📲</span>
+      <div>
+        <p class="text-xs font-semibold text-white">Instalar Calculadora de Decisões Financeiras</p>
+        <p class="text-[11px] text-gray-400">Acesse rápido direto da tela inicial</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="triggerPwaInstall()" class="px-3 py-1.5 rounded-xl bg-[#8b7cf6] hover:bg-[#7c6be6] text-white text-xs font-semibold active:scale-95 transition">
+        Instalar
+      </button>
+      <button onclick="dismissPwaBanner()" aria-label="Fechar" class="p-1.5 text-gray-400 hover:text-white text-xs">✕</button>
+    </div>
+  </div>
+
+  <!-- Toast de Feedback discreto (sem alert) -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-[#252542] border border-[#8b7cf6]/60 text-xs font-semibold text-white shadow-xl"></div>
+
+      <!-- Grid de Cards Calculadoras -->
+      <div id="calcGrid" class="grid grid-cols-2 gap-3">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ABA DECIDIR ==================== -->
+    <section id="tab-decidir" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Todas as perguntas</h2>
+          <p class="text-xs text-gray-400 mt-1">Baseado no perfil de <span id="activeProfileLabel" class="text-[#a79bf9] font-semibold">Talita</span></p>
+        </div>
+        <button onclick="openProfileModal('dados')" class="text-xs font-medium text-[#a79bf9] bg-[#1c1c30] border border-[#2d2d4a] px-3 py-1.5 rounded-full active:scale-95 transition">
+          Editar perfil
+        </button>
+      </div>
+
+      <!-- Filtros Decidir -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="filterDecide('tudo')" data-decide-filter="tudo" class="decide-filter-btn px-4 py-2 rounded-full text-sm font-medium transition bg-[#e8e6f8] text-[#121221]">
+          Tudo
+        </button>
+        <button onclick="filterDecide('comprar')" data-decide-filter="comprar" class="decide-filter-btn px-4 py-2 rounded-full text-sm font-medium transition bg-[#1c1c30] text-gray-300 border border-[#2d2d4a]">
+          Vou comprar
+        </button>
+        <button onclick="filterDecide('guardar')" data-decide-filter="guardar" class="decide-filter-btn px-4 py-2 rounded-full text-sm font-medium transition bg-[#1c1c30] text-gray-300 border border-[#2d2d4a]">
+          Quero guardar
+        </button>
+        <button onclick="filterDecide('mes')" data-decide-filter="mes" class="decide-filter-btn px-4 py-2 rounded-full text-sm font-medium transition bg-[#1c1c30] text-gray-300 border border-[#2d2d4a]">
+          Meu mês
+        </button>
+      </div>
+
+      <!-- Grid de Cards Decidir -->
+      <div id="decideGrid" class="grid grid-cols-2 gap-3">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navegação Inferior Fixa (Mobile-First) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#161628]/95 backdrop-blur-md border-t border-[#2d2d4a] px-6 py-2 flex justify-around items-center max-w-xl mx-auto">
+    <button onclick="switchTab('calculadoras')" id="nav-calculadoras" class="flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-[#a79bf9] transition">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <line x1="8" y1="6" x2="16" y2="6" />
+        <line x1="8" y1="10" x2="8" y2="10.01" />
+        <line x1="12" y1="10" x2="12" y2="10.01" />
+        <line x1="16" y1="10" x2="16" y2="10.01" />
+        <line x1="8" y1="14" x2="8" y2="14.01" />
+        <line x1="12" y1="14" x2="12" y2="14.01" />
+        <line x1="16" y1="14" x2="16" y2="14.01" />
+        <line x1="8" y1="18" x2="12" y2="18" />
+        <line x1="16" y1="18" x2="16" y2="18.01" />
+      </svg>
+      <span class="text-[11px] font-semibold">Calculadoras</span>
+    </button>
+
+    <button onclick="switchTab('decidir')" id="nav-decidir" class="flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-gray-400 hover:text-white transition">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+      </svg>
+      <span class="text-[11px] font-semibold">Decidir</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL GENÉRICO (CALCULADORAS & DECIDIR) ==================== -->
+  <div id="toolModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-enter w-full max-w-lg bg-[#18182b] border-t sm:border border-[#2d2d4a] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 border-b border-[#2d2d4a] flex items-center justify-between bg-[#1c1c30]">
+        <div>
+          <span id="modalCategory" class="text-[11px] uppercase tracking-wider font-semibold text-[#a79bf9]">Calculadora</span>
+          <h3 id="modalTitle" class="text-lg font-bold text-white leading-tight">Título</h3>
+        </div>
+        <button onclick="closeToolModal()" class="w-9 h-9 rounded-full bg-[#252540] text-gray-300 hover:text-white flex items-center justify-center active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <!-- Corpo Modal -->
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- Conteúdo dinâmico -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PERFIL FINANCEIRO & BACKUP JSON ==================== -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-enter w-full max-w-lg bg-[#18182b] border-t sm:border border-[#2d2d4a] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-[#2d2d4a] flex items-center justify-between bg-[#1c1c30]">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-[#a79bf9]">Perfil Individual</span>
+          <h3 id="profileModalTitle" class="text-lg font-bold text-white">Dados de Talita</h3>
+        </div>
+        <button onclick="closeProfileModal()" class="w-9 h-9 rounded-full bg-[#252540] text-gray-300 hover:text-white flex items-center justify-center active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sub-abas do Modal de Perfil -->
+      <div class="flex border-b border-[#2d2d4a] bg-[#151526] px-5 pt-2 gap-4 text-xs font-semibold">
+        <button onclick="switchProfileModalTab('dados')" id="ptab-dados" class="pb-2.5 border-b-2 border-[#8b7cf6] text-white transition">
+          Dados Financeiros
+        </button>
+        <button onclick="switchProfileModalTab('backup')" id="ptab-backup" class="pb-2.5 border-b-2 border-transparent text-gray-400 hover:text-white transition">
+          Backup & Compartilhar (JSON)
+        </button>
+      </div>
+
+      <!-- Sub-aba 1: Dados Financeiros -->
+      <div id="pview-dados" class="p-5 overflow-y-auto space-y-4">
+        <p class="text-xs text-gray-400">Cada pessoa possui seu próprio espaço isolado no navegador (<code class="text-[#a79bf9]">localStorage</code>). Ao abrir o link/arquivo no celular de outra pessoa, os dados começam independentes e privados.</p>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Nome do Perfil</label>
+          <input id="prof-nome" type="text" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Renda Mensal (R$)</label>
+            <input id="prof-renda" type="number" step="50" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Gastos Fixos (R$)</label>
+            <input id="prof-fixos" type="number" step="50" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Gastos Variáveis (R$)</label>
+            <input id="prof-variaveis" type="number" step="50" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Reserva Atual (R$)</label>
+            <input id="prof-reserva" type="number" step="100" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Meta de Reserva (R$)</label>
+            <input id="prof-meta" type="number" step="500" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Gastos do Mês Passado (R$)</label>
+            <input id="prof-mes-passado" type="number" step="50" placeholder="0 se não tiver" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-[#8b7cf6]" />
+          </div>
+        </div>
+
+        <button onclick="saveProfile()" class="w-full py-3.5 rounded-xl bg-[#8b7cf6] hover:bg-[#7c6be6] text-white font-semibold active:scale-[0.98] transition shadow-lg shadow-[#8b7cf6]/20">
+          Salvar Dados do Perfil
+        </button>
+      </div>
+
+      <!-- Sub-aba 2: Exportar / Importar JSON por Perfil -->
+      <div id="pview-backup" class="hidden p-5 overflow-y-auto space-y-4">
+        <p class="text-xs text-gray-400 leading-relaxed">
+          Faça um backup dos seus dados salvos no navegador para guardar ou restaurar em outro aparelho.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="downloadProfileJSON()" class="py-3 px-4 rounded-xl bg-[#8b7cf6] hover:bg-[#7c6be6] text-xs font-semibold text-white active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <span>⬇️</span> Exportar Backup (JSON)
+          </button>
+          <label class="cursor-pointer py-3 px-4 rounded-xl bg-[#252540] hover:bg-[#2f2f52] border border-[#2d2d4a] text-xs font-semibold text-[#a79bf9] active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <span>⬆️</span> Importar Backup (JSON)
+            <input type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden" />
+          </label>
+        </div>
+
+        <p id="backupStatusMsg" class="text-xs font-medium text-emerald-400 hidden"></p>
+
+        <!-- Instruções rápidas de Instalação PWA -->
+        <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-3.5 space-y-2">
+          <p class="text-xs font-semibold text-white">Instalar como App no Celular</p>
+          <p class="text-[11px] text-gray-400 leading-relaxed">
+            <strong class="text-gray-200">iPhone (Safari):</strong> toque em <strong>Compartilhar</strong> (quadrado com seta) &gt; <strong>Adicionar à Tela de Início</strong>.
+          </p>
+          <p class="text-[11px] text-gray-400 leading-relaxed">
+            <strong class="text-gray-200">Android (Chrome):</strong> toque no menu <strong>⋮</strong> &gt; <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.
+          </p>
+          <button id="modalPwaInstallBtn" onclick="triggerPwaInstall()" class="hidden w-full mt-1 py-2.5 rounded-xl bg-[#8b7cf6]/20 border border-[#8b7cf6]/50 text-[#a79bf9] text-xs font-semibold active:scale-95 transition">
+            Instalar App no Celular Agora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== UTILITÁRIOS DE FORMATAÇÃO ====================
+    const fmtBRL = (val) => {
+      const n = Number(val) || 0;
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+
+    const fmtPct = (val) => {
+      const n = Number(val) || 0;
+      return n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // ==================== MULTI-PERFIL & ISOLAMENTO POR USUÁRIO ====================
+    const REGISTRY_KEY = 'fin_app_profiles_registry_v1';
+    const DEFAULT_PROFILE_DATA = {
+      renda: 5000,
+      fixos: 2400,
+      variaveis: 1200,
+      reservaAtual: 4500,
+      metaReserva: 18000,
+      gastosMesPassado: 0,
+      categorias: {
+        Alimentacao: 650,
+        Lazer: 250,
+        Transporte: 180,
+        Contas: 2400,
+        Outros: 120
+      }
+    };
+
+    const DEFAULT_DEBTS = [
+      { id: 1, nome: 'Cartão de Crédito', valor: 2500, juros: 12.5, parcela: 350 },
+      { id: 2, nome: 'Empréstimo Pessoal', valor: 6000, juros: 3.2, parcela: 420 }
+    ];
+
+    function slugifyId(name) {
+      const base = (name || 'usuario')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '') || 'usuario';
+      return `${base}_${Date.now().toString(36).slice(-4)}`;
+    }
+
+    function loadRegistry() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(REGISTRY_KEY));
+        if (saved && Array.isArray(saved.profiles) && saved.profiles.length > 0) {
+          return saved;
+        }
+      } catch (e) { /* ignora erro de parse */ }
+
+      // Migração suave se existiam chaves antigas no mesmo navegador
+      const legacyProfile = JSON.parse(localStorage.getItem('fin_app_profile') || 'null');
+      const legacyDebts = JSON.parse(localStorage.getItem('fin_app_debts') || 'null');
+      const initialRegistry = {
+        activeId: 'talita',
+        profiles: [
+          { id: 'talita', name: 'Talita' }
+        ]
+      };
+      localStorage.setItem('fin_app_data_talita', JSON.stringify({
+        profile: { ...DEFAULT_PROFILE_DATA, ...(legacyProfile || {}) },
+        debts: Array.isArray(legacyDebts) ? legacyDebts : DEFAULT_DEBTS
+      }));
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(initialRegistry));
+      return initialRegistry;
+    }
+
+    let registry = loadRegistry();
+    let activeProfileId = registry.activeId;
+
+    function profileStorageKey(id) {
+      return `fin_app_data_${id}`;
+    }
+
+    function loadUserSpace(id) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(profileStorageKey(id)));
+        if (raw && raw.profile) {
+          return {
+            profile: {
+              ...DEFAULT_PROFILE_DATA,
+              ...raw.profile,
+              categorias: { ...DEFAULT_PROFILE_DATA.categorias, ...(raw.profile.categorias || {}) }
+            },
+            debts: Array.isArray(raw.debts) ? raw.debts : [...DEFAULT_DEBTS]
+          };
+        }
+      } catch (e) { /* ignora erro */ }
+      return {
+        profile: { ...DEFAULT_PROFILE_DATA, categorias: { ...DEFAULT_PROFILE_DATA.categorias } },
+        debts: [...DEFAULT_DEBTS]
+      };
+    }
+
+    let currentSpace = loadUserSpace(activeProfileId);
+    let profile = currentSpace.profile;
+    let debtsList = currentSpace.debts;
+
+    function getActiveProfileMeta() {
+      return registry.profiles.find(p => p.id === activeProfileId) || registry.profiles[0];
+    }
+
+    function updateProfileBadgeUI() {
+      const meta = getActiveProfileMeta();
+      const initial = (meta?.name || 'T').trim().charAt(0).toUpperCase() || 'T';
+      document.getElementById('profileBadgeInitial').textContent = initial;
+      document.getElementById('profileBadgeBtn').title = `Perfil ativo: ${meta?.name || 'Talita'}`;
+      const activeLabel = document.getElementById('activeProfileLabel');
+      if (activeLabel) activeLabel.textContent = meta?.name || 'Talita';
+      const backupLabel = document.getElementById('backupProfileName');
+      if (backupLabel) backupLabel.textContent = meta?.name || 'Talita';
+    }
+
+    function renderProfileDropdown() {
+      const container = document.getElementById('profileListContainer');
+      container.innerHTML = registry.profiles.map(p => {
+        const isCurrent = p.id === activeProfileId;
+        return `
+          <button onclick="switchProfile('${p.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition ${isCurrent ? 'bg-[#8b7cf6]/20 text-white font-semibold border border-[#8b7cf6]/40' : 'text-gray-300 hover:bg-[#252540]'}">
+            <span class="flex items-center gap-2 truncate">
+              <span class="w-5 h-5 rounded-full bg-[#2c2c4a] text-[#a79bf9] flex items-center justify-center text-[10px] font-bold">${p.name.charAt(0).toUpperCase()}</span>
+              <span class="truncate">${p.name}</span>
+            </span>
+            ${isCurrent ? '<span class="text-[#a79bf9] text-[10px]">Ativo</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleProfileMenu(event) {
+      event.stopPropagation();
+      renderProfileDropdown();
+      document.getElementById('profileDropdown').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('profileDropdown');
+      const btn = document.getElementById('profileBadgeBtn');
+      if (dd && !dd.contains(e.target) && !btn.contains(e.target)) {
+        dd.classList.add('hidden');
+      }
+    });
+
+    function switchProfile(targetId) {
+      if (!registry.profiles.some(p => p.id === targetId)) return;
+      saveCurrentSpace();
+      activeProfileId = targetId;
+      registry.activeId = targetId;
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
+      currentSpace = loadUserSpace(activeProfileId);
+      profile = currentSpace.profile;
+      debtsList = currentSpace.debts;
+      updateProfileBadgeUI();
+      renderProfileDropdown();
+      renderDecideCards();
+      document.getElementById('profileDropdown').classList.add('hidden');
+      showToast(`Perfil alterado para ${getActiveProfileMeta().name}`);
+    }
+
+    function createNewProfilePrompt() {
+      document.getElementById('profileDropdown').classList.add('hidden');
+      openToolModal('Novo Perfil', 'Criar espaço individual', `
+        <div class="space-y-3">
+          <p class="text-xs text-gray-400">Crie um perfil separado neste aparelho com renda, gastos, reserva e dívidas próprias.</p>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Nome da pessoa / perfil</label>
+            <input id="new-prof-name" type="text" placeholder="Ex: Rafael, Maria, Casa..." class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+          </div>
+          <button onclick="confirmCreateProfile()" class="w-full py-3 rounded-xl bg-[#8b7cf6] hover:bg-[#7c6be6] text-white font-semibold active:scale-[0.98] transition">
+            Criar e Alternar Perfil
+          </button>
+        </div>
+      `);
+    }
+
+    function confirmCreateProfile() {
+      const input = document.getElementById('new-prof-name');
+      const name = (input?.value || '').trim();
+      if (!name) {
+        showToast('Digite um nome para o perfil');
+        return;
+      }
+      saveCurrentSpace();
+      const id = slugifyId(name);
+      registry.profiles.push({ id, name });
+      registry.activeId = id;
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
+
+      // Inicia espaço individual limpo/padrão para o novo usuário
+      const freshSpace = {
+        profile: { ...DEFAULT_PROFILE_DATA, categorias: { ...DEFAULT_PROFILE_DATA.categorias } },
+        debts: []
+      };
+      localStorage.setItem(profileStorageKey(id), JSON.stringify(freshSpace));
+
+      activeProfileId = id;
+      currentSpace = loadUserSpace(id);
+      profile = currentSpace.profile;
+      debtsList = currentSpace.debts;
+
+      closeToolModal();
+      updateProfileBadgeUI();
+      renderDecideCards();
+      showToast(`Perfil "${name}" criado!`);
+    }
+
+    function saveCurrentSpace() {
+      localStorage.setItem(profileStorageKey(activeProfileId), JSON.stringify({
+        profile,
+        debts: debtsList
+      }));
+    }
+
+    function persistProfile() {
+      saveCurrentSpace();
+      renderDecideCards();
+    }
+
+    function persistDebts() {
+      saveCurrentSpace();
+    }
+    // ==================== MODAL PERFIL & BACKUP JSON ====================
+    function openProfileModal(initialSubTab = 'dados') {
+      document.getElementById('profileDropdown')?.classList.add('hidden');
+      const meta = getActiveProfileMeta();
+      document.getElementById('profileModalTitle').textContent = `Dados de ${meta?.name || 'Perfil'}`;
+      document.getElementById('prof-nome').value = meta?.name || '';
+      document.getElementById('prof-renda').value = profile.renda;
+      document.getElementById('prof-fixos').value = profile.fixos;
+      document.getElementById('prof-variaveis').value = profile.variaveis;
+      document.getElementById('prof-reserva').value = profile.reservaAtual;
+      document.getElementById('prof-meta').value = profile.metaReserva;
+      document.getElementById('prof-mes-passado').value = profile.gastosMesPassado;
+      document.getElementById('backupStatusMsg').classList.add('hidden');
+      document.getElementById('jsonBackupArea').value = JSON.stringify({
+        profileName: meta?.name || 'Perfil',
+        exportedAt: new Date().toISOString(),
+        profile,
+        debts: debtsList
+      }, null, 2);
+      switchProfileModalTab(initialSubTab);
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function switchProfileModalTab(subTab) {
+      const isDados = subTab === 'dados';
+      document.getElementById('pview-dados').classList.toggle('hidden', !isDados);
+      document.getElementById('pview-backup').classList.toggle('hidden', isDados);
+      document.getElementById('ptab-dados').className = isDados
+        ? 'pb-2.5 border-b-2 border-[#8b7cf6] text-white transition'
+        : 'pb-2.5 border-b-2 border-transparent text-gray-400 hover:text-white transition';
+      document.getElementById('ptab-backup').className = !isDados
+        ? 'pb-2.5 border-b-2 border-[#8b7cf6] text-white transition'
+        : 'pb-2.5 border-b-2 border-transparent text-gray-400 hover:text-white transition';
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function saveProfile() {
+      const novoNome = (document.getElementById('prof-nome').value || '').trim();
+      if (novoNome) {
+        registry.profiles = registry.profiles.map(p => p.id === activeProfileId ? { ...p, name: novoNome } : p);
+        localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
+      }
+      profile.renda = parseFloat(document.getElementById('prof-renda').value) || 0;
+      profile.fixos = parseFloat(document.getElementById('prof-fixos').value) || 0;
+      profile.variaveis = parseFloat(document.getElementById('prof-variaveis').value) || 0;
+      profile.reservaAtual = parseFloat(document.getElementById('prof-reserva').value) || 0;
+      profile.metaReserva = parseFloat(document.getElementById('prof-meta').value) || 0;
+      profile.gastosMesPassado = parseFloat(document.getElementById('prof-mes-passado').value) || 0;
+      persistProfile();
+      updateProfileBadgeUI();
+      closeProfileModal();
+      showToast('Dados salvos com sucesso');
+    }
+
+    function setBackupMessage(msg, isError = false) {
+      const el = document.getElementById('backupStatusMsg');
+      el.textContent = msg;
+      el.className = `text-xs font-medium ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+      el.classList.remove('hidden');
+    }
+
+    function getCurrentProfileExportString() {
+      const meta = getActiveProfileMeta();
+      return JSON.stringify({
+        app: 'CalculadorasDecidir',
+        profileName: meta?.name || 'Perfil',
+        exportedAt: new Date().toISOString(),
+        profile,
+        debts: debtsList
+      }, null, 2);
+    }
+
+    function exportProfileJSON() {
+      const text = getCurrentProfileExportString();
+      document.getElementById('jsonBackupArea').value = text;
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        setBackupMessage('JSON copiado para a área de transferência!');
+      } catch (e) {
+        setBackupMessage('JSON gerado no campo acima.');
+      }
+    }
+
+    function downloadProfileJSON() {
+      const meta = getActiveProfileMeta();
+      const safeName = (meta?.name || 'perfil').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const blob = new Blob([getCurrentProfileExportString()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `financas_${safeName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBackupMessage(`Arquivo financas_${safeName}.json baixado!`);
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('jsonBackupArea').value = String(reader.result || '');
+        importProfileJSON();
+      };
+      reader.readAsText(file);
+    }
+
+    function importProfileJSON() {
+      const rawText = (document.getElementById('jsonBackupArea').value || '').trim();
+      if (!rawText) {
+        setBackupMessage('Cole ou selecione um JSON válido primeiro.', true);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(rawText);
+        const incomingProfile = parsed.profile || parsed;
+        if (typeof incomingProfile !== 'object' || incomingProfile === null) {
+          throw new Error('Formato inválido');
+        }
+        profile = {
+          ...DEFAULT_PROFILE_DATA,
+          ...incomingProfile,
+          renda: Number(incomingProfile.renda) || 0,
+          fixos: Number(incomingProfile.fixos) || 0,
+          variaveis: Number(incomingProfile.variaveis) || 0,
+          reservaAtual: Number(incomingProfile.reservaAtual) || 0,
+          metaReserva: Number(incomingProfile.metaReserva) || 0,
+          gastosMesPassado: Number(incomingProfile.gastosMesPassado) || 0,
+          categorias: {
+            ...DEFAULT_PROFILE_DATA.categorias,
+            ...(incomingProfile.categorias || {})
+          }
+        };
+        if (Array.isArray(parsed.debts)) {
+          debtsList = parsed.debts;
+        }
+        persistProfile();
+        openProfileModal('dados');
+        setBackupMessage('Backup importado no perfil ativo!');
+        showToast('Dados importados com sucesso');
+      } catch (err) {
+        setBackupMessage('JSON inválido. Verifique o conteúdo e tente novamente.', true);
+      }
+    }
+
+    // ==================== MODAL PERFIL ====================
+    function openProfileModal() {
+      document.getElementById('prof-renda').value = profile.renda;
+      document.getElementById('prof-fixos').value = profile.fixos;
+      document.getElementById('prof-variaveis').value = profile.variaveis;
+      document.getElementById('prof-reserva').value = profile.reservaAtual;
+      document.getElementById('prof-meta').value = profile.metaReserva;
+      document.getElementById('prof-mes-passado').value = profile.gastosMesPassado;
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function saveProfile() {
+      profile.renda = parseFloat(document.getElementById('prof-renda').value) || 0;
+      profile.fixos = parseFloat(document.getElementById('prof-fixos').value) || 0;
+      profile.variaveis = parseFloat(document.getElementById('prof-variaveis').value) || 0;
+      profile.reservaAtual = parseFloat(document.getElementById('prof-reserva').value) || 0;
+      profile.metaReserva = parseFloat(document.getElementById('prof-meta').value) || 0;
+      profile.gastosMesPassado = parseFloat(document.getElementById('prof-mes-passado').value) || 0;
+      persistProfile();
+      closeProfileModal();
+    }
+
+    // ==================== DADOS DOS CARDS: CALCULADORAS ====================
+    const CALCULATORS = [
+      {
+        id: 'vale-pena',
+        title: 'Vale a pena comprar?',
+        subtitle: '',
+        category: 'comprar',
+        spanFull: false,
+        gradient: 'from-pink-500/30 via-purple-900/40 to-[#1c1c30]',
+        emoji: '🎁'
+      },
+      {
+        id: 'vista-parcelado',
+        title: 'À vista ou parcelado?',
+        subtitle: '',
+        category: 'comprar',
+        spanFull: false,
+        gradient: 'from-indigo-500/30 via-slate-800/50 to-[#1c1c30]',
+        emoji: '💳'
+      },
+      {
+        id: 'financiar-alugar',
+        title: 'Financiar ou alugar?',
+        subtitle: 'Quem termina com mais patrimônio',
+        category: 'comprar',
+        spanFull: true,
+        gradient: 'from-emerald-500/25 via-teal-900/40 to-[#1c1c30]',
+        emoji: '🏠'
+      },
+      {
+        id: 'carro',
+        title: 'Assinar ou comprar o carro?',
+        subtitle: '',
+        category: 'comprar',
+        spanFull: false,
+        gradient: 'from-sky-500/25 via-blue-900/40 to-[#1c1c30]',
+        emoji: '🚗'
+      },
+      {
+        id: 'consorcio-fin',
+        title: 'Consórcio ou financiamento?',
+        subtitle: '',
+        category: 'comprar',
+        spanFull: false,
+        gradient: 'from-amber-500/25 via-orange-900/40 to-[#1c1c30]',
+        emoji: '📄'
+      },
+      {
+        id: 'quitar-investir',
+        title: 'Quitar a dívida ou investir?',
+        subtitle: '',
+        category: 'divida',
+        spanFull: false,
+        gradient: 'from-violet-500/30 via-indigo-900/40 to-[#1c1c30]',
+        emoji: '⚖️'
+      },
+      {
+        id: 'mapear-dividas',
+        title: 'Mapear minhas dívidas',
+        subtitle: '',
+        category: 'divida',
+        spanFull: false,
+        gradient: 'from-rose-500/25 via-purple-900/40 to-[#1c1c30]',
+        emoji: '📋'
+      }
+    ];
+
+    let activeCalcFilter = 'tudo';
+    function filterCalc(filter) {
+      activeCalcFilter = filter;
+      document.querySelectorAll('.calc-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.calcFilter === filter;
+        btn.classList.toggle('border-[#8b7cf6]', isActive);
+        btn.classList.toggle('bg-[#1c1c30]', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-gray-400', !isActive);
+      });
+      renderCalcCards();
+    }
+
+    function renderCalcCards() {
+      const grid = document.getElementById('calcGrid');
+      const items = CALCULATORS.filter(c => activeCalcFilter === 'tudo' || c.category === activeCalcFilter);
+      grid.innerHTML = items.map(c => `
+        <button onclick="openCalculator('${c.id}')" class="${c.spanFull ? 'col-span-2 h-36' : 'col-span-1 h-36'} relative rounded-2xl overflow-hidden bg-gradient-to-br ${c.gradient} border border-[#2d2d4a] p-4 flex flex-col justify-between text-left active:scale-[0.98] transition group">
+          <div class="text-2xl opacity-90 group-hover:scale-110 transition-transform">${c.emoji}</div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${c.title}</h3>
+            ${c.subtitle ? `<p class="text-[11px] text-gray-300 mt-0.5">${c.subtitle}</p>` : ''}
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // ==================== DADOS DOS CARDS: DECIDIR ====================
+    function getDecideBadge(id) {
+      const totalGastos = profile.fixos + profile.variaveis;
+      const saldoLivre = profile.renda - totalGastos;
+
+      if (id === 'onde-exagero') {
+        const cats = Object.entries(profile.categorias);
+        const maior = cats.sort((a, b) => b[1] - a[1])[0];
+        const pct = profile.renda > 0 ? (maior[1] / profile.renda) * 100 : 0;
+        if (pct > 45) return { text: maior[0], color: 'text-amber-300', dot: 'bg-amber-400' };
+        return { text: 'nada passou', color: 'text-gray-300', dot: 'bg-[#8b7cf6]' };
+      }
+      if (id === 'acabou-antes') {
+        if (saldoLivre < 0) {
+          return { text: `-R$ ${Math.abs(saldoLivre).toLocaleString('pt-BR')} a menos`, color: 'text-rose-300', dot: 'bg-rose-400' };
+        }
+        return { text: `-R$ 0 a menos`, color: 'text-gray-300', dot: 'bg-[#8b7cf6]' };
+      }
+      if (id === 'melhorei-mes') {
+        if (!profile.gastosMesPassado || profile.gastosMesPassado <= 0) {
+          return { text: 'Ainda não dá', color: 'text-amber-200', dot: 'bg-amber-400' };
+        }
+        const diffPct = ((totalGastos - profile.gastosMesPassado) / profile.gastosMesPassado) * 100;
+        if (diffPct <= 0) {
+          return { text: `${Math.abs(diffPct).toFixed(0)}% melhor`, color: 'text-emerald-300', dot: 'bg-emerald-400' };
+        }
+        return { text: `+${diffPct.toFixed(0)}% gastos`, color: 'text-rose-300', dot: 'bg-rose-400' };
+      }
+      return null;
+    }
+
+    const DECIDE_ITEMS = [
+      { id: 'posso-comprar', title: 'Posso comprar algo?', cats: ['comprar'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>` },
+      { id: 'gastar-semana', title: 'Quanto posso gastar na semana?', cats: ['comprar', 'mes'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>` },
+      { id: 'cortar-gastos', title: 'Que pequenos gastos posso cortar?', cats: ['comprar', 'guardar'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>` },
+      { id: 'gastando-demais', title: 'Estou gastando demais?', cats: ['mes'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>` },
+      { id: 'onde-exagero', title: 'Onde estou exagerando?', cats: ['mes'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>` },
+      { id: 'acabou-antes', title: 'Por que o dinheiro acabou antes?', cats: ['mes'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>` },
+      { id: 'melhorei-mes', title: 'Melhorei em relação ao mês passado?', cats: ['mes'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>` },
+      { id: 'guardar-mais', title: 'Como guardar mais?', cats: ['guardar'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>` },
+      { id: 'quando-meta', title: 'Quando chego na minha meta?', cats: ['guardar'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>` },
+      { id: 'reserva-basta', title: 'Minha reserva basta?', cats: ['guardar'], icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>` }
+    ];
+
+    let activeDecideFilter = 'tudo';
+    function filterDecide(filter) {
+      activeDecideFilter = filter;
+      document.querySelectorAll('.decide-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.decideFilter === filter;
+        if (isActive) {
+          btn.className = 'decide-filter-btn px-4 py-2 rounded-full text-sm font-medium transition bg-[#e8e6f8] text-[#121221]';
+        } else {
+          btn.className = 'decide-filter-btn px-4 py-2 rounded-full text-sm font-medium transition bg-[#1c1c30] text-gray-300 border border-[#2d2d4a]';
+        }
+      });
+      renderDecideCards();
+    }
+
+    function renderDecideCards() {
+      const grid = document.getElementById('decideGrid');
+      const items = DECIDE_ITEMS.filter(d => activeDecideFilter === 'tudo' || d.cats.includes(activeDecideFilter));
+      grid.innerHTML = items.map(item => {
+        const badge = getDecideBadge(item.id);
+        return `
+          <button onclick="openDecide('${item.id}')" class="bg-[#1c1c30] hover:bg-[#23233b] border border-[#2d2d4a] rounded-2xl p-4 flex flex-col items-center justify-between text-center gap-3 active:scale-[0.98] transition min-h-[175px]">
+            <div class="w-20 h-20 rounded-full orb-3d flex items-center justify-center text-[#dcd6ff]">
+              <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                ${item.icon}
+              </svg>
+            </div>
+            <div class="space-y-1.5 w-full">
+              ${badge ? `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#121221] border border-[#2d2d4a] text-[11px] font-medium ${badge.color}">
+                  <span class="w-1.5 h-1.5 rounded-full ${badge.dot}"></span>
+                  ${badge.text}
+                </div>
+              ` : ''}
+              <h3 class="text-xs sm:text-sm font-semibold text-white leading-snug">${item.title}</h3>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==================== CONTROLE DO MODAL ====================
+    function openToolModal(category, title, html) {
+      document.getElementById('modalCategory').textContent = category;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('toolModal').classList.remove('hidden');
+    }
+
+    function closeToolModal() {
+      document.getElementById('toolModal').classList.add('hidden');
+    }
+
+    // ==================== LÓGICA DAS 7 CALCULADORAS ====================
+    function openCalculator(id) {
+      if (id === 'vale-pena') {
+        openToolModal('Vou comprar algo', 'Vale a pena comprar?', `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Valor do item (R$)</label>
+              <input id="c1-valor" type="number" value="600" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Sua renda mensal (R$)</label>
+                <input id="c1-renda" type="number" value="${profile.renda}" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Horas trab./mês</label>
+                <input id="c1-horas" type="number" value="160" oninput="calcValePena()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            </div>
+            <div id="c1-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2 mt-2"></div>
+          </div>
+        `);
+        calcValePena();
+      }
+      else if (id === 'vista-parcelado') {
+        openToolModal('Vou comprar algo', 'À vista ou parcelado?', `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Valor total (R$)</label>
+                <input id="c2-valor" type="number" value="2000" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Desconto à vista (%)</label>
+                <input id="c2-desc" type="number" step="0.5" value="8" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Nº de parcelas</label>
+                <input id="c2-parc" type="number" value="10" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Rendimento CDI (%/mês)</label>
+                <input id="c2-cdi" type="number" step="0.05" value="0.85" oninput="calcVistaParcelado()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            </div>
+            <div id="c2-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `);
+        calcVistaParcelado();
+      }
+      else if (id === 'financiar-alugar') {
+        openToolModal('Vou comprar algo', 'Financiar ou alugar?', `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Valor do imóvel (R$)</label>
+                <input id="c3-imovel" type="number" value="400000" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Entrada (R$)</label>
+                <input id="c3-entrada" type="number" value="80000" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Juros financ. (%/ano)</label>
+                <input id="c3-juros" type="number" step="0.1" value="9.5" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Prazo (anos)</label>
+                <input id="c3-anos" type="number" value="20" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Aluguel mensal (R$)</label>
+                <input id="c3-aluguel" type="number" value="2000" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Rend. invest. (%/ano)</label>
+                <input id="c3-rend" type="number" step="0.1" value="10.5" oninput="calcFinanciarAlugar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            </div>
+            <div id="c3-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `);
+        calcFinanciarAlugar();
+      }
+      else if (id === 'carro') {
+        openToolModal('Vou comprar algo', 'Assinar ou comprar o carro?', `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Valor do carro (R$)</label>
+                <input id="c4-carro" type="number" value="90000" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Manut.+IPVA+Seg/mês</label>
+                <input id="c4-custos" type="number" value="850" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Assinatura mensal (R$)</label>
+                <input id="c4-assina" type="number" value="2400" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Período (meses)</label>
+                <input id="c4-meses" type="number" value="24" oninput="calcCarro()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            </div>
+            <div id="c4-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `);
+        calcCarro();
+      }
+      else if (id === 'consorcio-fin') {
+        openToolModal('Vou comprar algo', 'Consórcio ou financiamento?', `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Valor do bem (R$)</label>
+                <input id="c5-bem" type="number" value="100000" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Prazo (meses)</label>
+                <input id="c5-meses" type="number" value="60" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Taxa adm. total (%)</label>
+                <input id="c5-adm" type="number" step="0.5" value="16" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Juros financ. (%/mês)</label>
+                <input id="c5-juros" type="number" step="0.1" value="1.5" oninput="calcConsorcioFin()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            </div>
+            <div id="c5-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `);
+        calcConsorcioFin();
+      }
+      else if (id === 'quitar-investir') {
+        openToolModal('Tenho dívida', 'Quitar a dívida ou investir?', `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Valor da dívida / disponível (R$)</label>
+              <input id="c6-valor" type="number" value="5000" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Juros dívida (%/mês)</label>
+                <input id="c6-juros" type="number" step="0.1" value="3.5" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Rend. invest. (%/mês)</label>
+                <input id="c6-rend" type="number" step="0.05" value="0.85" oninput="calcQuitarInvestir()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            </div>
+            <div id="c6-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `);
+        calcQuitarInvestir();
+      }
+      else if (id === 'mapear-dividas') {
+        openToolModal('Tenho dívida', 'Mapear minhas dívidas', `
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="d-nome" type="text" placeholder="Nome (ex: Cartão)" class="col-span-2 bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="d-valor" type="number" placeholder="Total (R$)" class="bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="d-juros" type="number" step="0.1" placeholder="Juros %/mês" class="bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
+              <input id="d-parcela" type="number" placeholder="Parcela/mês (R$)" class="bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
+              <button onclick="addDebt()" class="bg-[#8b7cf6] hover:bg-[#7c6be6] text-white font-semibold rounded-xl py-2 text-sm active:scale-95 transition">+ Adicionar</button>
+            </div>
+            <div id="debts-container" class="space-y-2"></div>
+          </div>
+        `);
+        renderDebts();
+      }
+    }
+
+    function calcValePena() {
+      const valor = parseFloat(document.getElementById('c1-valor').value) || 0;
+      const renda = parseFloat(document.getElementById('c1-renda').value) || 1;
+      const horas = parseFloat(document.getElementById('c1-horas').value) || 1;
+      const valorHora = renda / horas;
+      const horasNec = valor / valorHora;
+      const impacto = (valor / renda) * 100;
+      let veredito = 'Compra tranquila! Cabe bem no seu mês.';
+      let cor = 'text-emerald-400';
+      if (impacto > 30) {
+        veredito = 'Atenção: compromete mais de 30% da sua renda mensal.';
+        cor = 'text-rose-400';
+      } else if (impacto > 15) {
+        veredito = 'Pense 48h antes: representa uma fatia relevante do mês.';
+        cor = 'text-amber-300';
+      }
+      document.getElementById('c1-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">Horas de trabalho:</span><strong class="text-white">${horasNec.toFixed(1)} horas</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Impacto na renda:</span><strong class="text-white">${fmtPct(impacto)}</strong></div>
+        <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${cor}">${veredito}</p>
+      `;
+    }
+
+    function calcVistaParcelado() {
+      const valor = parseFloat(document.getElementById('c2-valor').value) || 0;
+      const desc = parseFloat(document.getElementById('c2-desc').value) || 0;
+      const n = Math.max(1, parseInt(document.getElementById('c2-parc').value) || 1);
+      const r = (parseFloat(document.getElementById('c2-cdi').value) || 0) / 100;
+
+      const valorVista = valor * (1 - desc / 100);
+      const parcela = valor / n;
+      // Valor presente das parcelas
+      let vpParcelado = 0;
+      for (let i = 1; i <= n; i++) {
+        vpParcelado += parcela / Math.pow(1 + r, i);
+      }
+      const melhorVista = valorVista <= vpParcelado;
+      const diff = Math.abs(vpParcelado - valorVista);
+
+      document.getElementById('c2-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">À vista com desconto:</span><strong class="text-white">${fmtBRL(valorVista)}</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Parcelado (Valor Presente):</span><strong class="text-white">${fmtBRL(vpParcelado)}</strong></div>
+        <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${melhorVista ? 'text-emerald-400' : 'text-[#a79bf9]'}">
+          ${melhorVista ? `Melhor pagar À VISTA! Você economiza ${fmtBRL(diff)} em valor presente.` : `Melhor PARCELAR e deixar o dinheiro rendendo! Ganho de ${fmtBRL(diff)}.`}
+        </p>
+      `;
+    }
+
+    function calcFinanciarAlugar() {
+      const imovel = parseFloat(document.getElementById('c3-imovel').value) || 0;
+      const entrada = parseFloat(document.getElementById('c3-entrada').value) || 0;
+      const jAnual = (parseFloat(document.getElementById('c3-juros').value) || 0) / 100;
+      const anos = Math.max(1, parseInt(document.getElementById('c3-anos').value) || 1);
+      const aluguel = parseFloat(document.getElementById('c3-aluguel').value) || 0;
+      const rAnual = (parseFloat(document.getElementById('c3-rend').value) || 0) / 100;
+
+      const meses = anos * 12;
+      const jm = Math.pow(1 + jAnual, 1 / 12) - 1;
+      const rm = Math.pow(1 + rAnual, 1 / 12) - 1;
+      const financiado = Math.max(0, imovel - entrada);
+      const parcelaFin = jm > 0 ? financiado * (jm * Math.pow(1 + jm, meses)) / (Math.pow(1 + jm, meses) - 1) : financiado / meses;
+
+      // Patrimônio financiando: imóvel valorizado (estimando 4% ao ano)
+      const patrimonioFin = imovel * Math.pow(1.04, anos);
+      // Patrimônio alugando: entrada rendendo + diferença mensal investida
+      let patrimonioAlug = entrada * Math.pow(1 + rm, meses);
+      const diffMensal = Math.max(0, parcelaFin - aluguel);
+      if (rm > 0) {
+        patrimonioAlug += diffMensal * ((Math.pow(1 + rm, meses) - 1) / rm);
+      } else {
+        patrimonioAlug += diffMensal * meses;
+      }
+
+      const venceAlugar = patrimonioAlug > patrimonioFin;
+      document.getElementById('c3-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">Parcela estimada (Price):</span><strong class="text-white">${fmtBRL(parcelaFin)}/mês</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Patrimônio Financiando:</span><strong class="text-white">${fmtBRL(patrimonioFin)}</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Patrimônio Alugando:</span><strong class="text-white">${fmtBRL(patrimonioAlug)}</strong></div>
+        <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${venceAlugar ? 'text-[#a79bf9]' : 'text-emerald-400'}">
+          ${venceAlugar ? 'Alugar e investir a diferença termina com mais patrimônio.' : 'Financiar o imóvel termina com mais patrimônio.'}
+        </p>
+      `;
+    }
+
+    function calcCarro() {
+      const carro = parseFloat(document.getElementById('c4-carro').value) || 0;
+      const custos = parseFloat(document.getElementById('c4-custos').value) || 0;
+      const assina = parseFloat(document.getElementById('c4-assina').value) || 0;
+      const meses = Math.max(1, parseInt(document.getElementById('c4-meses').value) || 1);
+
+      // Depreciação estimada ~1% ao mês + custo de oportunidade 0.85%/mês
+      const depreciacao = carro * 0.008 * meses;
+      const custoOportunidade = carro * 0.0085 * meses;
+      const custoComprar = depreciacao + custoOportunidade + (custos * meses);
+      const custoAssinar = assina * meses;
+      const melhorAssinar = custoAssinar < custoComprar;
+
+      document.getElementById('c4-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">Custo líquido Comprando:</span><strong class="text-white">${fmtBRL(custoComprar)}</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Custo total Assinando:</span><strong class="text-white">${fmtBRL(custoAssinar)}</strong></div>
+        <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${melhorAssinar ? 'text-[#a79bf9]' : 'text-emerald-400'}">
+          ${melhorAssinar ? `Assinar sai ${fmtBRL(custoComprar - custoAssinar)} mais barato no período.` : `Comprar sai ${fmtBRL(custoAssinar - custoComprar)} mais vantajoso no período.`}
+        </p>
+      `;
+    }
+
+    function calcConsorcioFin() {
+      const bem = parseFloat(document.getElementById('c5-bem').value) || 0;
+      const n = Math.max(1, parseInt(document.getElementById('c5-meses').value) || 1);
+      const adm = (parseFloat(document.getElementById('c5-adm').value) || 0) / 100;
+      const j = (parseFloat(document.getElementById('c5-juros').value) || 0) / 100;
+
+      const totalConsorcio = bem * (1 + adm);
+      const parcConsorcio = totalConsorcio / n;
+      const parcFin = j > 0 ? bem * (j * Math.pow(1 + j, n)) / (Math.pow(1 + j, n) - 1) : bem / n;
+      const totalFin = parcFin * n;
+
+      document.getElementById('c5-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">Consórcio (${fmtBRL(parcConsorcio)}/mês):</span><strong class="text-white">${fmtBRL(totalConsorcio)}</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Financiamento (${fmtBRL(parcFin)}/mês):</span><strong class="text-white">${fmtBRL(totalFin)}</strong></div>
+        <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold text-[#a79bf9]">
+          Economia do consórcio: ${fmtBRL(totalFin - totalConsorcio)} (mas exige espera pela contemplação).
+        </p>
+      `;
+    }
+
+    function calcQuitarInvestir() {
+      const valor = parseFloat(document.getElementById('c6-valor').value) || 0;
+      const juros = parseFloat(document.getElementById('c6-juros').value) || 0;
+      const rend = parseFloat(document.getElementById('c6-rend').value) || 0;
+      const diffMes = valor * ((juros - rend) / 100);
+      const quitar = juros > rend;
+
+      document.getElementById('c6-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">Custo mensal da dívida:</span><strong class="text-rose-300">${fmtBRL(valor * juros / 100)}</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Rendimento mensal invest.:</span><strong class="text-emerald-300">${fmtBRL(valor * rend / 100)}</strong></div>
+        <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${quitar ? 'text-emerald-400' : 'text-[#a79bf9]'}">
+          ${quitar ? `Quite a dívida! Você evita perder ${fmtBRL(diffMes)} por mês.` : `Invista! Seu dinheiro rende ${fmtBRL(Math.abs(diffMes))} a mais que os juros.`}
+        </p>
+      `;
+    }
+
+    function addDebt() {
+      const nome = document.getElementById('d-nome').value.trim() || 'Dívida';
+      const valor = parseFloat(document.getElementById('d-valor').value) || 0;
+      const juros = parseFloat(document.getElementById('d-juros').value) || 0;
+      const parcela = parseFloat(document.getElementById('d-parcela').value) || 0;
+      if (valor <= 0) return;
+      debtsList.push({ id: Date.now(), nome, valor, juros, parcela });
+      persistDebts();
+      document.getElementById('d-nome').value = '';
+      document.getElementById('d-valor').value = '';
+      document.getElementById('d-juros').value = '';
+      document.getElementById('d-parcela').value = '';
+      renderDebts();
+    }
+
+    function removeDebt(id) {
+      debtsList = debtsList.filter(d => d.id !== id);
+      persistDebts();
+      renderDebts();
+    }
+
+    function renderDebts() {
+      const sorted = [...debtsList].sort((a, b) => b.juros - a.juros);
+      const totalDevido = sorted.reduce((s, d) => s + d.valor, 0);
+      const totalParcelas = sorted.reduce((s, d) => s + d.parcela, 0);
+      const container = document.getElementById('debts-container');
+      container.innerHTML = `
+        <div class="bg-[#121221] border border-[#2d2d4a] rounded-xl p-3 flex justify-between text-xs">
+          <div><span class="text-gray-400 block">Total devido</span><strong class="text-white text-sm">${fmtBRL(totalDevido)}</strong></div>
+          <div class="text-right"><span class="text-gray-400 block">Parcelas/mês</span><strong class="text-rose-300 text-sm">${fmtBRL(totalParcelas)}</strong></div>
+        </div>
+        <p class="text-[11px] text-[#a79bf9] font-medium">Ordem sugerida de quitação (maior juros primeiro):</p>
+        ${sorted.map((d, idx) => `
+          <div class="bg-[#121221] border border-[#2d2d4a] rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">${idx + 1}º • ${d.nome} <span class="text-rose-400">(${d.juros}% a.m.)</span></div>
+              <div class="text-[11px] text-gray-400">Total: ${fmtBRL(d.valor)} • Parcela: ${fmtBRL(d.parcela)}</div>
+            </div>
+            <button onclick="removeDebt(${d.id})" class="text-gray-500 hover:text-rose-400 p-1.5">✕</button>
+          </div>
+        `).join('') || '<p class="text-xs text-gray-500 text-center py-3">Nenhuma dívida cadastrada.</p>'}
+      `;
+    }
+
+    // ==================== LÓGICA DAS 10 PERGUNTAS: DECIDIR ====================
+    function openDecide(id) {
+      const totalGastos = profile.fixos + profile.variaveis;
+      const saldoLivre = profile.renda - totalGastos;
+
+      if (id === 'posso-comprar') {
+        openToolModal('Vou comprar', 'Posso comprar algo?', `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Valor da compra (R$)</label>
+              <input id="d1-val" type="number" value="350" oninput="calcPossoComprar()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+            </div>
+            <div id="d1-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `);
+        calcPossoComprar();
+      }
+      else if (id === 'gastar-semana') {
+        const hoje = new Date();
+        const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
+        const diasRestantes = Math.max(1, ultimoDia - hoje.getDate() + 1);
+        const semanas = Math.max(1, diasRestantes / 7);
+        const porSemana = Math.max(0, saldoLivre / semanas);
+        openToolModal('Meu mês', 'Quanto posso gastar na semana?', `
+          <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between"><span class="text-gray-400">Saldo livre do mês:</span><strong class="text-white">${fmtBRL(saldoLivre)}</strong></div>
+            <div class="flex justify-between"><span class="text-gray-400">Semanas restantes no mês:</span><strong class="text-white">${semanas.toFixed(1)} sem.</strong></div>
+            <div class="pt-3 border-t border-[#2d2d4a] text-center">
+              <span class="text-xs text-gray-400 block">Limite semanal sugerido</span>
+              <strong class="text-2xl text-[#a79bf9]">${fmtBRL(porSemana)}/semana</strong>
+            </div>
+          </div>
+        `);
+      }
+      else if (id === 'cortar-gastos') {
+        openToolModal('Quero guardar', 'Que pequenos gastos posso cortar?', `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Gasto diário/frequente (ex: café, delivery) R$</label>
+              <input id="d3-val" type="number" value="25" oninput="calcCortarGastos()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Quantas vezes por semana?</label>
+              <input id="d3-freq" type="number" value="4" oninput="calcCortarGastos()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3.5 py-2.5 text-white focus:border-[#8b7cf6] focus:outline-none" />
+            </div>
+            <div id="d3-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `);
+        calcCortarGastos();
+      }
+      else if (id === 'gastando-demais') {
+        const pct = profile.renda > 0 ? (totalGastos / profile.renda) * 100 : 0;
+        let status = 'Saudável! Você está abaixo de 80% da renda.';
+        let cor = 'text-emerald-400';
+        if (pct > 100) { status = 'Alerta vermelho: gastando mais do que ganha!'; cor = 'text-rose-400'; }
+        else if (pct > 80) { status = 'Atenção: orçamento apertado (acima de 80%).'; cor = 'text-amber-300'; }
+
+        openToolModal('Meu mês', 'Estou gastando demais?', `
+          <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between"><span class="text-gray-400">Renda mensal:</span><strong class="text-white">${fmtBRL(profile.renda)}</strong></div>
+            <div class="flex justify-between"><span class="text-gray-400">Gastos totais:</span><strong class="text-white">${fmtBRL(totalGastos)} (${fmtPct(pct)})</strong></div>
+            <div class="w-full bg-[#1c1c30] h-3 rounded-full overflow-hidden">
+              <div class="h-full bg-[#8b7cf6]" style="width: ${Math.min(100, pct)}%"></div>
+            </div>
+            <p class="text-xs font-semibold ${cor}">${status}</p>
+          </div>
+        `);
+      }
+      else if (id === 'onde-exagero') {
+        const cats = Object.entries(profile.categorias);
+        openToolModal('Meu mês', 'Onde estou exagerando?', `
+          <div class="space-y-3">
+            <p class="text-xs text-gray-400">Ajuste seus gastos por categoria:</p>
+            ${cats.map(([k, v]) => `
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs text-gray-300 w-28">${k}</label>
+                <input type="number" value="${v}" onchange="updateCat('${k}', this.value)" class="flex-1 bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white text-sm focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            `).join('')}
+          </div>
+        `);
+      }
+      else if (id === 'acabou-antes') {
+        openToolModal('Meu mês', 'Por que o dinheiro acabou antes?', `
+          <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between"><span class="text-gray-400">Renda:</span><strong class="text-white">${fmtBRL(profile.renda)}</strong></div>
+            <div class="flex justify-between"><span class="text-gray-400">Gastos Fixos + Variáveis:</span><strong class="text-white">${fmtBRL(totalGastos)}</strong></div>
+            <div class="pt-2 border-t border-[#2d2d4a] flex justify-between">
+              <span class="text-gray-400">Resultado do mês:</span>
+              <strong class="${saldoLivre >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtBRL(saldoLivre)}</strong>
+            </div>
+            <p class="text-xs text-gray-400 pt-1">
+              ${saldoLivre >= 0 ? 'Tudo sob controle! Seus gastos estão dentro da sua renda.' : 'Seus gastos superaram a renda. Revise gastos variáveis ou assinaturas.'}
+            </p>
+          </div>
+        `);
+      }
+      else if (id === 'melhorei-mes') {
+        const temDados = profile.gastosMesPassado > 0;
+        const diff = totalGastos - profile.gastosMesPassado;
+        openToolModal('Meu mês', 'Melhorei em relação ao mês passado?', `
+          <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between"><span class="text-gray-400">Gastos mês atual:</span><strong class="text-white">${fmtBRL(totalGastos)}</strong></div>
+            <div class="flex justify-between"><span class="text-gray-400">Gastos mês passado:</span><strong class="text-white">${temDados ? fmtBRL(profile.gastosMesPassado) : 'Não informado'}</strong></div>
+            <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${!temDados ? 'text-amber-300' : diff <= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+              ${!temDados ? 'Informe os gastos do mês passado no seu perfil para comparar.' : diff <= 0 ? `Parabéns! Você gastou ${fmtBRL(Math.abs(diff))} a menos.` : `Você gastou ${fmtBRL(diff)} a mais que no mês passado.`}
+            </p>
+          </div>
+        `);
+      }
+      else if (id === 'guardar-mais') {
+        const sugestao = Math.max(0, profile.renda * 0.2);
+        openToolModal('Quero guardar', 'Como guardar mais?', `
+          <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between"><span class="text-gray-400">Seu saldo livre atual:</span><strong class="text-white">${fmtBRL(saldoLivre)}/mês</strong></div>
+            <div class="flex justify-between"><span class="text-gray-400">Meta ideal (20% da renda):</span><strong class="text-[#a79bf9]">${fmtBRL(sugestao)}/mês</strong></div>
+            <p class="pt-2 border-t border-[#2d2d4a] text-xs text-gray-300">
+              ${saldoLivre >= sugestao ? 'Você já consegue guardar 20% ou mais! Automatize essa transferência no dia do pagamento.' : `Faltam ${fmtBRL(sugestao - saldoLivre)}/mês para atingir 20%. Tente reduzir gastos variáveis em 10%.`}
+            </p>
+          </div>
+        `);
+      }
+      else if (id === 'quando-meta') {
+        openToolModal('Quero guardar', 'Quando chego na minha meta?', `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Meta (R$)</label>
+                <input id="d9-meta" type="number" value="${profile.metaReserva}" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">Já guardado (R$)</label>
+                <input id="d9-atual" type="number" value="${profile.reservaAtual}" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Aporte mensal (R$)</label>
+              <input id="d9-aporte" type="number" value="${Math.max(200, saldoLivre)}" oninput="calcQuandoMeta()" class="w-full bg-[#121221] border border-[#2d2d4a] rounded-xl px-3 py-2 text-white focus:border-[#8b7cf6] focus:outline-none" />
+            </div>
+            <div id="d9-res" class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-2"></div>
+          </div>
+        `);
+        calcQuandoMeta();
+      }
+      else if (id === 'reserva-basta') {
+        const ideal = totalGastos * 6;
+        const pct = ideal > 0 ? Math.min(100, (profile.reservaAtual / ideal) * 100) : 100;
+        const falta = Math.max(0, ideal - profile.reservaAtual);
+        openToolModal('Quero guardar', 'Minha reserva basta?', `
+          <div class="bg-[#121221] border border-[#2d2d4a] rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between"><span class="text-gray-400">Reserva ideal (6 meses):</span><strong class="text-white">${fmtBRL(ideal)}</strong></div>
+            <div class="flex justify-between"><span class="text-gray-400">Sua reserva atual:</span><strong class="text-[#a79bf9]">${fmtBRL(profile.reservaAtual)} (${fmtPct(pct)})</strong></div>
+            <div class="w-full bg-[#1c1c30] h-3 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-400" style="width: ${pct}%"></div>
+            </div>
+            <p class="text-xs font-semibold ${falta === 0 ? 'text-emerald-400' : 'text-amber-300'}">
+              ${falta === 0 ? 'Sua reserva de emergência está completa!' : `Faltam ${fmtBRL(falta)} para cobrir 6 meses do seu custo de vida.`}
+            </p>
+          </div>
+        `);
+      }
+    }
+
+    function calcPossoComprar() {
+      const val = parseFloat(document.getElementById('d1-val').value) || 0;
+      const saldoLivre = profile.renda - (profile.fixos + profile.variaveis);
+      const sobra = saldoLivre - val;
+      const cabe = sobra >= 0;
+      document.getElementById('d1-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">Saldo livre do mês:</span><strong class="text-white">${fmtBRL(saldoLivre)}</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Sobra após compra:</span><strong class="${cabe ? 'text-emerald-400' : 'text-rose-400'}">${fmtBRL(sobra)}</strong></div>
+        <p class="pt-2 border-t border-[#2d2d4a] text-xs font-semibold ${cabe ? 'text-emerald-400' : 'text-rose-400'}">
+          ${cabe ? 'Sim, cabe no seu orçamento deste mês!' : 'Não cabe no saldo livre atual sem apertar outras contas.'}
+        </p>
+      `;
+    }
+
+    function calcCortarGastos() {
+      const val = parseFloat(document.getElementById('d3-val').value) || 0;
+      const freq = parseFloat(document.getElementById('d3-freq').value) || 0;
+      const mes = val * freq * 4.33;
+      const ano = val * freq * 52;
+      document.getElementById('d3-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">Economia em 1 mês:</span><strong class="text-white">${fmtBRL(mes)}</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Economia em 1 ano:</span><strong class="text-emerald-400">${fmtBRL(ano)}</strong></div>
+      `;
+    }
+
+    function updateCat(cat, val) {
+      profile.categorias[cat] = parseFloat(val) || 0;
+      persistProfile();
+    }
+
+    function calcQuandoMeta() {
+      const meta = parseFloat(document.getElementById('d9-meta').value) || 0;
+      const atual = parseFloat(document.getElementById('d9-atual').value) || 0;
+      const aporte = parseFloat(document.getElementById('d9-aporte').value) || 0;
+      const falta = Math.max(0, meta - atual);
+      if (falta === 0) {
+        document.getElementById('d9-res').innerHTML = `<p class="text-emerald-400 font-semibold text-center">Você já atingiu sua meta!</p>`;
+        return;
+      }
+      if (aporte <= 0) {
+        document.getElementById('d9-res').innerHTML = `<p class="text-rose-400 font-semibold text-center">Informe um aporte mensal maior que zero.</p>`;
+        return;
+      }
+      const meses = Math.ceil(falta / aporte);
+      const dataFutura = new Date();
+      dataFutura.setMonth(dataFutura.getMonth() + meses);
+      const mesAno = dataFutura.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('d9-res').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-400">Tempo necessário:</span><strong class="text-white">${meses} meses (${(meses / 12).toFixed(1)} anos)</strong></div>
+        <div class="flex justify-between"><span class="text-gray-400">Previsão:</span><strong class="text-[#a79bf9] capitalize">${mesAno}</strong></div>
+      `;
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    updateProfileBadgeUI();
+    renderCalcCards();
+    renderDecideCards();
+
+    // ==================== PWA: MANIFEST, SERVICE WORKER & INSTALAÇÃO ====================
+    let deferredInstallPrompt = null;
+
+    (function initPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#121221"/><circle cx="256" cy="256" r="168" fill="#8b7cf6" fill-opacity="0.22"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Inter, sans-serif" font-size="220" font-weight="800" fill="#a79bf9">R$</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+        const manifestObj = {
+          name: 'Calculadora de Decisões Financeiras',
+          short_name: 'Decisões Fin.',
+          description: 'Calculadoras financeiras e decisões do dia a dia.',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#121221',
+          theme_color: '#121221',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.setAttribute('href', manifestUrl);
+
+        if ('serviceWorker' in navigator) {
+          const swCode = `
+            const CACHE_NAME = 'financas-pwa-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (e) { /* ignora erro em ambientes restritos */ }
+    })();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('pwaInstallBanner')?.classList.remove('hidden');
+      document.getElementById('modalPwaInstallBtn')?.classList.remove('hidden');
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast('Use o menu do navegador para adicionar à tela inicial');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('App instalado com sucesso!');
+      }
+      deferredInstallPrompt = null;
+      dismissPwaBanner();
+    }
+
+    function dismissPwaBanner() {
+      document.getElementById('pwaInstallBanner')?.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
